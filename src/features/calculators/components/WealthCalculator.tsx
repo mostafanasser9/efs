@@ -14,7 +14,8 @@ import {
 import { Slider } from "@/shared/components/ui/slider";
 import { Label } from "@/shared/components/ui/label";
 import { Badge } from "@/shared/components/ui/badge";
-import { cn, getCurrencyFontSize, formatWealth } from "@/shared/utils/utils";
+import { cn, getCurrencyFontSize, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
+import { MetricCard } from "@/shared/components/MetricCard";
 import { 
   AreaChart, 
   Area, 
@@ -175,43 +176,39 @@ export function WealthCalculator() {
       </motion.div>
 
       <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 flex flex-col justify-between h-40">
-            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "إجمالي الثروة" : "Total Assets"}</p>
-            <div className="flex flex-col gap-0">
-              <h4 className={cn(
-                "font-bold text-white tracking-tight tabular-nums transition-all duration-300",
-                getCurrencyFontSize(calculations.totalEgp)
-              )}>
-                {formatWealth(calculations.totalEgp, locale)}
-              </h4>
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
-            </div>
-          </motion.div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {(() => {
+            const totalDisplay = getWealthDisplay(calculations.totalEgp, locale);
+            return (
+              <MetricCard
+                label={language === "ar" ? "إجمالي الثروة" : "Total Assets"}
+                value={totalDisplay.abbreviated}
+                unit="EGP"
+                fullValue={totalDisplay.shouldShowTooltip ? totalDisplay.full : undefined}
+                accentColor="zinc"
+              />
+            );
+          })()}
 
-          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 h-40 overflow-hidden relative flex flex-col justify-between">
-             <div className="absolute top-0 right-0 p-4 opacity-10">
-               <AlertCircle className="w-12 h-12 text-rose-500" />
-             </div>
-            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "خسارة القوة الشرائية" : "Projected 1Y Loss"}</p>
-            <div className="flex flex-col gap-0 border-l-2 border-rose-500/20 pl-4">
-              <h4 className={cn(
-                "font-bold text-rose-400 tracking-tight tabular-nums transition-all duration-300",
-                getCurrencyFontSize(calculations.lossPotential)
-              )}>
-                -{formatWealth(calculations.lossPotential, locale)}
-              </h4>
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
-            </div>
-          </motion.div>
+          {(() => {
+            const lossDisplay = getWealthDisplay(calculations.lossPotential, locale);
+            return (
+              <MetricCard
+                label={language === "ar" ? "خسارة القوة الشرائية" : "Projected 1Y Loss"}
+                value={'-' + lossDisplay.abbreviated}
+                unit="EGP"
+                fullValue={lossDisplay.shouldShowTooltip ? '-' + lossDisplay.full : undefined}
+                accentColor="rose"
+              />
+            );
+          })()}
 
-          <motion.div whileHover={{ y: -2 }} className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-8 h-40 transition-colors flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-[10px] text-emerald-500/80 font-bold uppercase tracking-widest">{language === "ar" ? "مؤشر الحماية" : "Protection Score"}</p>
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            </div>
-            <h4 className="text-4xl font-bold text-emerald-500 tracking-tight tabular-nums">68%</h4>
-          </motion.div>
+          <MetricCard
+            label={language === "ar" ? "مؤشر الحماية" : "Protection Score"}
+            value="68%"
+            unit=""
+            accentColor="emerald"
+          />
         </div>
 
         <motion.div 

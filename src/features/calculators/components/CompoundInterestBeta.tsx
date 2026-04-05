@@ -15,7 +15,8 @@ import {
   ArrowUpRight,
   Target
 } from "lucide-react";
-import { cn, getCurrencyFontSize, formatWealth } from "@/shared/utils/utils";
+import { cn, getCurrencyFontSize, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
+import { MetricCard } from "@/shared/components/MetricCard";
 
 import { MARKET_METRICS } from "@/shared/utils/constants";
 
@@ -185,48 +186,40 @@ export function CompoundInterestBeta() {
 
       <div className="flex flex-col gap-6">
         {/* Metric Highlight Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <motion.div whileHover={{ y: -2 }} className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-8 h-40 flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-               <TrendingUp className="w-12 h-12 text-emerald-500" />
-            </div>
-            <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "القيمة المستقبلية" : "Projected Maturity"}</p>
-            <div className="flex flex-col gap-0 border-l-2 border-emerald-500/20 pl-4">
-              <h4 className={cn(
-                "font-bold text-white tracking-tight tabular-nums transition-all duration-300",
-                getCurrencyFontSize(projection.finalValue)
-              )}>
-                {formatWealth(projection.finalValue, locale)}
-              </h4>
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
-            </div>
-          </motion.div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {(() => {
+            const maturityDisplay = getWealthDisplay(projection.finalValue, locale);
+            return (
+              <MetricCard
+                label={language === "ar" ? "القيمة المستقبلية" : "Projected Maturity"}
+                value={maturityDisplay.abbreviated}
+                unit="EGP"
+                fullValue={maturityDisplay.shouldShowTooltip ? maturityDisplay.full : undefined}
+                accentColor="emerald"
+              />
+            );
+          })()}
 
-          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 h-40 flex flex-col justify-between">
-             <div className="flex items-center justify-between mb-1">
-               <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{language === "ar" ? "إجمالي الفوائد" : "Net Interest"}</p>
-               <ArrowUpRight className="w-4 h-4 text-emerald-500" />
-             </div>
-             <div className="flex flex-col gap-0 border-l-2 border-emerald-500/20 pl-4">
-               <h4 className={cn(
-                 "font-bold text-emerald-500 tracking-tight tabular-nums transition-all duration-300",
-                 getCurrencyFontSize(projection.totalInterest)
-               )}>
-                 {formatWealth(projection.totalInterest, locale)}
-               </h4>
-               <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
-             </div>
-          </motion.div>
+          {(() => {
+            const interestDisplay = getWealthDisplay(projection.totalInterest, locale);
+            return (
+              <MetricCard
+                label={language === "ar" ? "إجمالي الفوائد" : "Net Interest"}
+                value={interestDisplay.abbreviated}
+                unit="EGP"
+                fullValue={interestDisplay.shouldShowTooltip ? interestDisplay.full : undefined}
+                accentColor="zinc"
+              />
+            );
+          })()}
 
-          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 h-40 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{language === "ar" ? "كفاءة النمو" : "Growth Multiplier"}</p>
-              <LineChart className="w-4 h-4 text-zinc-400/50" />
-            </div>
-            <h4 className="text-3xl font-bold text-zinc-100 tracking-tight whitespace-nowrap tabular-nums transition-all duration-300">
-              {(projection.finalValue / projection.totalContribution).toFixed(2)}<span className="text-sm text-zinc-500 ms-1 uppercase">x</span>
-            </h4>
-          </motion.div>
+          <MetricCard
+            label={language === "ar" ? "كفاءة النمو" : "Growth Multiplier"}
+            value={(projection.finalValue / projection.totalContribution).toFixed(2)}
+            unit="x"
+            accentColor="zinc"
+          />
+
         </div>
 
         {/* Wealth Accumulation Chart/Table */}

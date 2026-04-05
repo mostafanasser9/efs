@@ -41,3 +41,19 @@ export function getCurrencyFontSize(amount: number) {
   if (length > 10) return "text-2xl";
   return "text-3xl xl:text-4xl";
 }
+
+/**
+ * Returns both abbreviated and full values for MetricCard hover reveal
+ */
+export function getWealthDisplay(value: number, locale: string = "en-US") {
+  const abbreviated = formatWealth(value, locale);
+  const full = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 0,
+  }).format(value);
+
+  return {
+    abbreviated,
+    full,
+    shouldShowTooltip: abbreviated !== full
+  };
+}

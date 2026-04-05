@@ -14,7 +14,8 @@ import {
   Info,
   CircleDollarSign
 } from "lucide-react";
-import { cn, getCurrencyFontSize, formatWealth } from "@/shared/utils/utils";
+import { cn, getCurrencyFontSize, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
+import { MetricCard } from "@/shared/components/MetricCard";
 
 import { EXCHANGE_RATES } from "@/shared/utils/constants";
 
@@ -134,43 +135,33 @@ export function GoldSilverCalculator() {
 
       <div className="flex flex-col gap-6">
         {/* Top Metric Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <motion.div whileHover={{ y: -2 }} className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-8 h-40 flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-               <TrendingUp className="w-12 h-12 text-emerald-500" />
-            </div>
-            <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "إجمالي قيمة المحفظة" : "Portfolio Valuation"}</p>
-            <div className="flex flex-col gap-0 border-l-2 border-emerald-500/20 pl-4">
-              <h4 className={cn(
-                "font-bold text-white tracking-tight tabular-nums transition-all duration-300",
-                getCurrencyFontSize(calculations.totalValueEgp)
-              )}>
-                {formatWealth(calculations.totalValueEgp, locale)}
-              </h4>
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
-            </div>
-          </motion.div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {(() => {
+            const valuationDisplay = getWealthDisplay(calculations.totalValueEgp, locale);
+            return (
+              <MetricCard
+                label={language === "ar" ? "إجمالي قيمة المحفظة" : "Portfolio Valuation"}
+                value={valuationDisplay.abbreviated}
+                unit="EGP"
+                fullValue={valuationDisplay.shouldShowTooltip ? valuationDisplay.full : undefined}
+                accentColor="emerald"
+              />
+            );
+          })()}
 
-          <motion.div whileHover={{ y: -2 }} className="bg-amber-500/5 border border-amber-500/10 rounded-3xl p-8 h-40 relative flex flex-col justify-between">
-             <div className="flex items-center justify-between mb-1">
-               <p className="text-[10px] text-amber-500/80 font-bold uppercase tracking-widest">{language === "ar" ? "ذهب عيار ٢٤" : "24K Benchmark"}</p>
-               <CircleDollarSign className="w-4 h-4 text-amber-500/50" />
-             </div>
-             <div className="flex flex-col gap-0 border-l-2 border-amber-500/20 pl-4">
-                <h4 className="text-3xl font-bold text-amber-500 tracking-tight tabular-nums">
-                  {EXCHANGE_RATES.GOLD_PRICE_EGP_PER_GRAM_24K.toLocaleString(locale)}
-                </h4>
-                <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP / GRAM</span>
-             </div>
-          </motion.div>
+          <MetricCard
+            label={language === "ar" ? "ذهب عيار ٢٤" : "24K Benchmark"}
+            value={EXCHANGE_RATES.GOLD_PRICE_EGP_PER_GRAM_24K.toLocaleString(locale)}
+            unit="EGP/GRAM"
+            accentColor="amber"
+          />
 
-          <motion.div whileHover={{ y: -2 }} className="bg-zinc-100/5 border border-zinc-100/10 rounded-3xl p-8 h-40 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">{language === "ar" ? "مؤشر السيولة" : "Liquidity Status"}</p>
-              <ShieldCheck className="w-4 h-4 text-zinc-400/50" />
-            </div>
-            <h4 className="text-3xl font-bold text-zinc-100 tracking-tight whitespace-nowrap">{language === "ar" ? "ممتاز" : "Prime"}</h4>
-          </motion.div>
+          <MetricCard
+            label={language === "ar" ? "مؤشر السيولة" : "Liquidity Status"}
+            value={language === "ar" ? "ممتاز" : "Prime"}
+            unit=""
+            accentColor="zinc"
+          />
         </div>
 
         {/* Detailed Allocation Card */}

@@ -11,7 +11,8 @@ import { Slider } from "@/shared/components/ui/slider";
 import { Label } from "@/shared/components/ui/label";
 import { Badge } from "@/shared/components/ui/badge";
 import { Wallet, ShieldCheck, Scale, History, Info } from "lucide-react";
-import { cn, getCurrencyFontSize, formatWealth } from "@/shared/utils/utils";
+import { cn, getCurrencyFontSize, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
+import { MetricCard } from "@/shared/components/MetricCard";
 
 import { EXCHANGE_RATES } from "@/shared/utils/constants";
 
@@ -137,60 +138,45 @@ export function ZakatCalculator() {
 
       {/* Main Analysis Engine */}
       <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <motion.div whileHover={{ y: -2 }} className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-8 h-40 flex flex-col justify-between relative overflow-hidden group">
-            <p className="text-[10px] text-emerald-500/80 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "إجمالي الأصول" : "Total Evaluation"}</p>
-            <div className="flex flex-col gap-0 border-l-2 border-emerald-500/20 pl-4">
-              <h4 className={cn(
-                "font-bold text-white tracking-tight tabular-nums transition-all duration-300",
-                getCurrencyFontSize(results.totalWealth)
-              )}>
-                {formatWealth(results.totalWealth, locale)}
-              </h4>
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP Liquid</span>
-            </div>
-          </motion.div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {(() => {
+            const wealthDisplay = getWealthDisplay(results.totalWealth, locale);
+            return (
+              <MetricCard
+                label={language === "ar" ? "إجمالي الأصول" : "Total Evaluation"}
+                value={wealthDisplay.abbreviated}
+                unit="EGP"
+                fullValue={wealthDisplay.shouldShowTooltip ? wealthDisplay.full : undefined}
+                accentColor="emerald"
+              />
+            );
+          })()}
 
-          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 h-40 flex flex-col justify-between relative">
-            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "قيمة النصاب" : "Nisab Value"}</p>
-            <div className="flex flex-col gap-0 border-l-2 border-white/5 pl-4">
-              <h4 className={cn(
-                 "font-bold text-zinc-100 tracking-tight tabular-nums transition-all duration-300",
-                 getCurrencyFontSize(results.nisabThreshold)
-              )}>
-                {formatWealth(results.nisabThreshold, locale)}
-              </h4>
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
-            </div>
-            <div className={`mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border w-fit ${
-              results.isEligible ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500" : "bg-zinc-500/10 border-zinc-500/20 text-zinc-500"
-            }`}>
-               <span className="text-[10px] font-bold uppercase tracking-widest">
-                 {results.isEligible ? (language === "ar" ? "مستحق" : "Obligatory") : (language === "ar" ? "غير مستحق" : "Below Limit")}
-               </span>
-            </div>
-          </motion.div>
+          {(() => {
+            const nisabDisplay = getWealthDisplay(results.nisabThreshold, locale);
+            return (
+              <MetricCard
+                label={language === "ar" ? "قيمة النصاب" : "Nisab Value"}
+                value={nisabDisplay.abbreviated}
+                unit="EGP"
+                fullValue={nisabDisplay.shouldShowTooltip ? nisabDisplay.full : undefined}
+                accentColor="zinc"
+              />
+            );
+          })()}
 
-          <motion.div whileHover={{ y: -2 }} className={`rounded-3xl p-8 h-40 flex flex-col justify-between border transition-all duration-500 ${
-            results.isEligible ? "bg-emerald-500/10 border-emerald-500/20 shadow-lg shadow-emerald-500/10" : "bg-zinc-900/40 border-white/[0.03]"
-          }`}>
-            <div className="flex items-center justify-between mb-1">
-              <p className={`text-[10px] font-bold uppercase tracking-widest ${results.isEligible ? "text-emerald-500" : "text-zinc-500"}`}>
-                {language === "ar" ? "الزكاة المستحقة" : "Zakat Due"}
-              </p>
-              <ShieldCheck className={`w-4 h-4 ${results.isEligible ? "text-emerald-500" : "text-zinc-500"}`} />
-            </div>
-            <div className={`flex flex-col gap-0 border-l-2 ${results.isEligible ? "border-emerald-500/50" : "border-white/5"} pl-4`}>
-              <h4 className={cn(
-                 "font-bold tracking-tight tabular-nums transition-all duration-300",
-                 results.isEligible ? "text-emerald-400" : "text-zinc-500 opacity-50",
-                 getCurrencyFontSize(results.zakatDue)
-              )}>
-                {formatWealth(results.zakatDue, locale)}
-              </h4>
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP Contribution</span>
-            </div>
-          </motion.div>
+          {(() => {
+            const zakatDisplay = getWealthDisplay(results.zakatDue, locale);
+            return (
+              <MetricCard
+                label={language === "ar" ? "الزكاة المستحقة" : "Zakat Due"}
+                value={zakatDisplay.abbreviated}
+                unit="EGP"
+                fullValue={zakatDisplay.shouldShowTooltip ? zakatDisplay.full : undefined}
+                accentColor={results.isEligible ? "emerald" : "zinc"}
+              />
+            );
+          })()}
         </div>
 
         {/* Detailed Breakdown Card */}
