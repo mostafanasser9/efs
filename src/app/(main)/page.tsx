@@ -21,21 +21,13 @@ const springTransition = {
 };
 
 const pageVariants = {
-  hidden: { opacity: 0, x: 20 },
+  hidden: { opacity: 0, x: 10 },
   visible: { opacity: 1, x: 0, transition: springTransition },
-  exit: { opacity: 0, x: -20, transition: { duration: 0.2 } }
+  exit: { opacity: 0, x: -10, transition: { duration: 0.1 } }
 };
 
 export default function Home() {
   const { language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<Tab>("overview");
-
-  // Listen for global tab changes from components
-  useEffect(() => {
-    const handleTabChange = (e: CustomEvent<Tab>) => setActiveTab(e.detail);
-    window.addEventListener('changeTab', handleTabChange as EventListener);
-    return () => window.removeEventListener('changeTab', handleTabChange as EventListener);
-  }, []);
 
   // Set RTL direction on document root
   useEffect(() => {
@@ -51,15 +43,11 @@ export default function Home() {
 
   return (
     <>
-      {/* Command Palette */}
-      <CommandMenu onTabChange={(tab) => setActiveTab(tab as Tab)} />
+      <CommandMenu onTabChange={() => {}} />
       
       {/* Simplified Intro Header */}
       <div className="px-8 lg:px-12 py-4 mt-20 lg:mt-0">
         <div className="max-w-7xl mx-auto w-full px-4 md:px-0">
-          <div className="flex items-center gap-2 lg:hidden mb-4">
-            {/* BRAND LOCKUP REMOVED - NOW IN STICKY TOP BAR */}
-          </div>
           <div className="flex items-center gap-2">
             <span className="indicator-dot indicator-success animate-pulse shrink-0" />
             <p className="text-zinc-500 font-bold text-[10px] uppercase tracking-widest break-all">
@@ -69,27 +57,8 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 12-Column Layout Container */}
       <div className="flex-1 w-full container-premium">
         <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 w-full grid grid-cols-12 gap-4 md:gap-8">
-          <AnimatePresence mode="wait">
-            <motion.div 
-              key={activeTab}
-              className="col-span-12 w-full overflow-x-hidden"
-              variants={pageVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-            >
-              {activeTab === "overview" && <MarketDataDisplay />}
-              {activeTab === "rates" && <CurrencyRatesBoard />}
-              {activeTab === "wealth" && <WealthCalculator />}
-              {activeTab === "metals" && <GoldSilverCalculator />}
-              {activeTab === "zakat" && <ZakatCalculator />}
-              {activeTab === "savings" && <CompoundInterestBeta />}
-            </motion.div>
-          </AnimatePresence>
-          
           <div className="col-span-12">
             <SystemFooter />
           </div>

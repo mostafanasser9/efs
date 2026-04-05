@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import type { Language } from "@/shared/utils/i18n";
 import { getCurrentUser, updateLanguagePreference } from "@/shared/lib/authService";
 
@@ -60,7 +60,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Save language preference (localStorage for unauthenticated, Supabase for authenticated)
-  const setLanguage = async (lang: Language) => {
+  const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
 
     // Always save to localStorage as fallback
@@ -72,25 +72,29 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // If user is authenticated, sync with Supabase
+    // If user is authenticated, sync with Supabase (don't await to prevent UI blocking)
     if (user) {
-      try {
-        await updateLanguagePreference(lang);
-      } catch (error) {
+      updateLanguagePreference(lang).catch(error => {
         console.error("Failed to save language preference to Supabase:", error);
         // Language is already saved to localStorage, so we can continue
-      }
+      });
     }
-  };
+  }, [user]);
 
-  const toggleLanguage = () => {
+  const toggleLanguage = useCallback(() => {
     setLanguage(language === "ar" ? "en" : "ar");
-  };
+  }, [language, setLanguage]);
+
+  // Memoize context value to prevent unnecessary re-renders
+  const value = useMemo(() => ({
+    language,
+    setLanguage,
+    toggleLanguage,
+    isLoading
+  }), [language, setLanguage, toggleLanguage, isLoading]);
 
   return (
-    <LanguageContext.Provider
-      value={{ language, setLanguage, toggleLanguage, isLoading }}
-    >
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

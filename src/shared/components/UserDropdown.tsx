@@ -85,7 +85,9 @@ export function UserDropdown({ className = "" }: UserDropdownProps) {
       setCachedFullName(null);
       localStorage.removeItem("user_avatar_url");
       localStorage.removeItem("user_full_name");
-      router.push("/auth/login");
+      // No longer redirecting to login - stay on main page
+      // router.push("/auth/login");
+      window.dispatchEvent(new CustomEvent('authChange'));
     } catch (error) {
       console.error("Sign out failed:", error);
     }

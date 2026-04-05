@@ -1,16 +1,23 @@
 "use client";
 
 import { useLanguage } from "@/shared/context/LanguageContext";
+import { useEffect, useState } from "react";
 
 export function SystemFooter() {
   const { language } = useLanguage();
-  const isRtl = language === "ar";
+  const [mounted, setMounted] = useState(false);
+  const [currentTime, setCurrentTime] = useState("");
 
-  const currentTime = new Date().toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  });
+  useEffect(() => {
+    setMounted(true);
+    setCurrentTime(new Date().toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    }));
+  }, []);
+
+  if (!mounted) return null;
 
   return (
     <footer className="w-full py-8 mt-12 border-t border-zinc-800/50">

@@ -71,6 +71,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-screen antialiased overflow-hidden dark`}
     >
       <body className="h-screen w-full bg-zinc-950 text-zinc-100 font-body overflow-hidden">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import { getCurrentUser, updateThemePreference } from "@/shared/lib/authService";
 
 type Theme = "dark" | "light";
@@ -64,7 +64,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     initializeTheme();
   }, []);
 
-  const applyTheme = (newTheme: Theme) => {
+  const applyTheme = useCallback((newTheme: Theme) => {
     if (typeof window !== "undefined") {
       const root = document.documentElement;
       if (newTheme === "light") {
@@ -75,10 +75,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         root.style.colorScheme = "dark";
       }
     }
-  };
+  }, []);
 
   // Save theme preference (localStorage for unauthenticated, Supabase for authenticated)
-  const setTheme = async (newTheme: Theme) => {
+  const setTheme = useCallback((newTheme: Theme) => {
     setThemeState(newTheme);
     applyTheme(newTheme);
 
@@ -93,21 +93,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     // If user is authenticated, sync with Supabase
     if (user) {
-      try {
-        await updateThemePreference(newTheme);
-      } catch (error) {
+      updateThemePreference(newTheme).catch(error => {
         console.error("Failed to save theme preference to Supabase:", error);
         // Theme is already saved to localStorage, so we can continue
-      }
+      });
     }
-  };
+  }, [user, applyTheme]);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setTheme(theme === "dark" ? "light" : "dark");
-  };
+  }, [theme, setTheme]);
+
+  // Memoize context value to prevent unnecessary re-renders
+  const value = useMemo(() => ({
+    theme,
+    setTheme,
+    toggleTheme,
+    isLoading
+  }), [theme, setTheme, toggleTheme, isLoading]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, isLoading }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

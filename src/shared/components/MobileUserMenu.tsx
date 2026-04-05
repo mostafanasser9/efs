@@ -16,7 +16,10 @@ export function MobileUserMenu() {
     );
 
     await supabase.auth.signOut();
-    router.push("/auth/login");
+    // No longer redirecting to login - stay on main page
+    // router.push("/auth/login");
+    window.dispatchEvent(new CustomEvent('authChange'));
+    setIsOpen(false);
   };
 
   return (

@@ -32,6 +32,13 @@ export function Header({ activeTab }: HeaderProps) {
     };
 
     checkAuth();
+
+    // Add event listener for custom auth change event
+    const handleAuthChange = () => {
+      checkAuth();
+    };
+    window.addEventListener('authChange', handleAuthChange);
+    return () => window.removeEventListener('authChange', handleAuthChange);
   }, []);
   
   const getTabTitle = () => {
