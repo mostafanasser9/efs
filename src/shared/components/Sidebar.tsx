@@ -86,11 +86,12 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
 
       {/* Sidebar - Ink & Glass Evolution */}
       <aside
-        className={`fixed inset-y-0 ${isRtl ? "right-0" : "left-0"} glass-surface h-screen w-72 flex flex-col transition-transform duration-300 lg:static lg:translate-x-0 z-40 ${
+        className={`fixed inset-y-0 inset-s-0 glass-surface h-screen w-[280px] flex flex-col transition-transform duration-300 lg:sticky lg:top-0 lg:translate-x-0 z-40 border-e border-zinc-800/50 ${
           isOpen ? "translate-x-0" : (isRtl ? "translate-x-full" : "-translate-x-full")
         }`}
       >
-        {/* Logo Section - Double Whitespace (p-8) */}
+        <div className="flex flex-col h-full overflow-y-auto">
+          {/* Logo Section - Double Whitespace (p-8) */}
         <div className="p-8 pb-4">
           <div className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center shadow-premium">
@@ -150,20 +151,10 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
 
         {/* Footer Actions */}
         <div className="p-8 space-y-3 border-t border-white/5">
-          <button
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            className="w-full py-3 rounded-xl border border-white/5 hover:border-white/10 text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-zinc-100 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-          >
-            <ArrowTrendingUpIcon className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} />
-            {language === "ar" ? "تحديث البيانات" : "Sync Data"}
-          </button>
-          <button 
-            onClick={() => setLanguage(language === "ar" ? "en" : "ar")}
-            className="w-full py-3 rounded-xl border border-white/5 hover:border-white/10 text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-zinc-100 transition-all"
-          >
-            {language === "ar" ? "Switch to English" : "اللغة العربية"}
-          </button>
+          <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest text-center">
+            WealthGuard Platform • v1.0.4
+          </p>
+        </div>
         </div>
       </aside>
     </>

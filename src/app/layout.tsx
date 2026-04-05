@@ -50,11 +50,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-screen antialiased overflow-hidden`}
     >
-      <body className="min-h-screen w-full bg-zinc-950 text-zinc-100 font-body overflow-x-hidden">
+      <body className="h-screen w-full bg-zinc-950 text-zinc-100 font-body overflow-hidden">
         <LanguageProvider>
-          <div className="flex flex-col lg:flex-row min-h-screen w-full transition-all duration-300 ease-in-out">
+          <div className="flex flex-col lg:grid lg:grid-cols-[280px_1fr] h-screen w-full transition-all duration-300 ease-in-out">
             {children}
           </div>
         </LanguageProvider>
