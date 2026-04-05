@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 
 const geistSans = Geist({
@@ -62,6 +63,7 @@ export default function RootLayout({
           </TooltipProvider>
         </LanguageProvider>
         <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   );
