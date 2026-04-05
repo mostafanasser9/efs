@@ -286,7 +286,7 @@ export default function LoginPage() {
             className="text-center"
           >
             <p className="text-sm text-zinc-400">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link
                 href="/auth/signup"
                 className="font-semibold text-zinc-100 hover:text-zinc-200 transition-colors"

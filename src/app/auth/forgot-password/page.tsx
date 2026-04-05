@@ -82,7 +82,7 @@ export default function ForgotPasswordPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15, duration: 0.4 }}
                 >
-                  Enter your email and we'll send you a link to reset your password
+                  Enter your email and we&apos;ll send you a link to reset your password
                 </motion.p>
               </div>
 
@@ -179,7 +179,7 @@ export default function ForgotPasswordPage() {
 
                 <h2 className="text-2xl font-bold text-zinc-100 mb-2">Check Your Email</h2>
                 <p className="text-sm text-zinc-400 mb-6">
-                  We've sent a password reset link to:
+                  We&apos;ve sent a password reset link to:
                 </p>
 
                 <div className="bg-white/5 border border-white/10 rounded-lg p-4 mb-6">
@@ -187,7 +187,7 @@ export default function ForgotPasswordPage() {
                 </div>
 
                 <p className="text-xs text-zinc-500 mb-6">
-                  The link will expire in 24 hours. If you don't see the email, check your spam folder.
+                  The link will expire in 24 hours. If you don&apos;t see the email, check your spam folder.
                 </p>
 
                 <motion.div

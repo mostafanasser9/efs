@@ -1,30 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect } from "react";
 import { useLanguage } from "@/shared/context/LanguageContext";
 import { SystemFooter } from "@/shared/components/SystemFooter";
 import { CommandMenu } from "@/shared/components/CommandMenu";
-import { MarketDataDisplay } from "@/features/dashboard/components/MarketDataDisplay";
-import { CurrencyRatesBoard } from "@/features/exchange/components/CurrencyRatesBoard";
-import { WealthCalculator } from "@/features/calculators/components/WealthCalculator";
-import { GoldSilverCalculator } from "@/features/calculators/components/GoldSilverCalculator";
-import { ZakatCalculator } from "@/features/calculators/components/ZakatCalculator";
-import { CompoundInterestBeta } from "@/features/calculators/components/CompoundInterestBeta";
-
-type Tab = "overview" | "rates" | "wealth" | "metals" | "zakat" | "savings";
-
-const springTransition = {
-  type: "spring" as const,
-  stiffness: 300,
-  damping: 30,
-};
-
-const pageVariants = {
-  hidden: { opacity: 0, x: 10 },
-  visible: { opacity: 1, x: 0, transition: springTransition },
-  exit: { opacity: 0, x: -10, transition: { duration: 0.1 } }
-};
 
 export default function Home() {
   const { language } = useLanguage();
