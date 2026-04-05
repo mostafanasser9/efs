@@ -12,7 +12,7 @@ import {
 import { useLanguage } from "@/shared/context/LanguageContext";
 import { motion } from "framer-motion";
 import { Sparkline } from "@/shared/components/ui/Sparkline";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/shared/components/ui/badge";
 
 export function MarketDataDisplay() {
   const { language } = useLanguage();

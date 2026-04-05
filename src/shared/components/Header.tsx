@@ -22,7 +22,7 @@ export function Header({ activeTab }: HeaderProps) {
   
   const getTabTitle = () => {
     switch (activeTab) {
-      case "overview": return language === "ar" ? "مركز القيادة" : "Pulse Control";
+      case "overview": return language === "ar" ? "لوحة التحكم" : "Dashboard";
       case "rates": return language === "ar" ? "أسعار البنوك" : "Bank Rates";
       case "wealth": return language === "ar" ? "توقعات الثروة" : "Wealth Strategy";
       case "metals": return language === "ar" ? "المعادن الثمينة" : "Bullion Data";

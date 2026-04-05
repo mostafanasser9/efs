@@ -1,52 +1,51 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic"
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 
-import { cn } from "@/shared/lib/utils"
+import { cn } from "@/shared/utils/utils"
 
-function Slider({
+const SliderComponent = ({
   className,
   defaultValue,
   value,
   min = 0,
   max = 100,
   ...props
-}: SliderPrimitive.Root.Props) {
-  const isMulti = Array.isArray(value) || Array.isArray(defaultValue);
-  const thumbCount = isMulti ? (value?.length ?? defaultValue?.length ?? 2) : 1;
+}: any) => {
+  const actualValue = React.useMemo(() => {
+    if (value !== undefined) return Array.isArray(value) ? value : [value];
+    if (defaultValue !== undefined) return Array.isArray(defaultValue) ? defaultValue : [defaultValue];
+    return [0];
+  }, [value, defaultValue]);
 
   return (
     <SliderPrimitive.Root
-      className={cn("data-horizontal:w-full data-vertical:h-full", className)}
-      data-slot="slider"
+      className={cn("relative flex w-full touch-none select-none items-center", className)}
       defaultValue={defaultValue}
-      value={value}
+      value={actualValue}
       min={min}
       max={max}
-      thumbAlignment="edge"
       {...props}
     >
-      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
-        <SliderPrimitive.Track
-          data-slot="slider-track"
-          className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
-        >
-          <SliderPrimitive.Indicator
-            data-slot="slider-range"
-            className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
-          />
+      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none">
+        <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-zinc-800">
+          <SliderPrimitive.Indicator className="absolute h-full bg-emerald-500" />
         </SliderPrimitive.Track>
-        {Array.from({ length: thumbCount }).map((_, index) => (
+        {actualValue.map((_: any, index: number) => (
           <SliderPrimitive.Thumb
-            data-slot="slider-thumb"
             key={index}
-            className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
+            className="block h-4 w-4 rounded-full border-2 border-emerald-500 bg-zinc-950 ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:scale-110 cursor-grab active:cursor-grabbing"
           />
         ))}
       </SliderPrimitive.Control>
     </SliderPrimitive.Root>
   )
 }
+
+const Slider = dynamic(() => Promise.resolve(SliderComponent), {
+  ssr: false
+})
 
 export { Slider }

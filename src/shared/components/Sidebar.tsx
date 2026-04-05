@@ -35,7 +35,7 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
   const navItems = [
     {
       id: "overview" as Tab,
-      label: language === "ar" ? "مركز القيادة" : "Pulse Control",
+      label: language === "ar" ? "لوحة التحكم" : "Dashboard",
       icon: ArrowTrendingUpIcon,
       description: language === "ar" ? "نظرة شاملة" : "Market Overview",
     },
@@ -86,7 +86,7 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
             <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center">
               <ArrowTrendingUpIcon className="w-5 h-5 text-zinc-950" />
             </div>
-            <h1 className="text-base font-bold tracking-tight text-zinc-100 italic">WealthGuard</h1>
+            <h1 className="text-base font-bold tracking-tight text-zinc-100">WealthGuard</h1>
           </div>
         </div>
       )}

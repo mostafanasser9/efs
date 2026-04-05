@@ -1,27 +1,39 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowTrendingUpIcon } from "@heroicons/react/24/solid";
+import { useMemo, useState, useEffect } from "react";
 import { useLanguage } from "@/shared/context/LanguageContext";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { Slider } from "@/shared/components/ui/slider";
+import { Label } from "@/shared/components/ui/label";
+import { Badge } from "@/shared/components/ui/badge";
+import { 
+  TrendingUp, 
+  Calendar, 
+  Wallet, 
+  LineChart, 
+  Info,
+  ArrowUpRight,
+  Target
+} from "lucide-react";
+import { cn, getCurrencyFontSize, formatWealth } from "@/shared/utils/utils";
 
-import { MARKET_METRICS } from "@/shared/lib/constants";
+import { MARKET_METRICS } from "@/shared/utils/constants";
 
 export function CompoundInterestBeta() {
   const { language } = useLanguage();
-  const locale = language === "ar" ? "ar-EG" : "en-US";
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => setIsMounted(true), []);
 
   const [input, setInput] = useState({
     principal: 1000000,
     annualRate: MARKET_METRICS.SAVINGS_CERTIFICATE_RATE * 100,
-    years: 5,
-    compoundsPerYear: 12,
-    monthlyContribution: 0,
+    years: 10,
+    monthlyContribution: 5000,
   });
 
   const projection = useMemo(() => {
     const r = input.annualRate / 100;
-    const n = input.compoundsPerYear;
     const t = input.years;
     const p = input.principal;
     const pm = input.monthlyContribution;
@@ -30,208 +42,234 @@ export function CompoundInterestBeta() {
     const monthlyRate = r / 12;
     const schedule: Array<{
       year: number;
-      startBalance: number;
-      contribution: number;
       interest: number;
-      endBalance: number;
+      contribution: number;
+      balance: number;
     }> = [];
 
     for (let year = 1; year <= t; year += 1) {
-      const startBalance = balance;
-      let contribution = 0;
+      let yearlyInterest = 0;
+      let yearlyContribution = 0;
       for (let month = 1; month <= 12; month += 1) {
-        balance += pm;
-        contribution += pm;
-        balance *= 1 + monthlyRate;
+        const interestThisMonth = balance * monthlyRate;
+        balance += interestThisMonth + pm;
+        yearlyInterest += interestThisMonth;
+        yearlyContribution += pm;
       }
-      const endBalance = balance;
-      const interest = endBalance - startBalance - contribution;
-      schedule.push({ year, startBalance, contribution, interest, endBalance });
+      schedule.push({ 
+        year, 
+        interest: yearlyInterest, 
+        contribution: yearlyContribution, 
+        balance 
+      });
     }
-
-    const futureValueNoContribution = p * Math.pow(1 + r / n, n * t);
 
     return {
       schedule,
       finalValue: balance,
-      futureValueNoContribution,
-      totalContribution: p + pm * 12 * t,
       totalInterest: balance - (p + pm * 12 * t),
-      formula: `A = P(1 + r/n)^(nt)`,
+      totalContribution: p + (pm * 12 * t)
     };
   }, [input]);
 
-  const onChange = (field: keyof typeof input, value: string) => {
-    setInput((prev) => ({
-      ...prev,
-      [field]: parseFloat(value) || 0,
-    }));
-  };
+  if (!isMounted) return null;
 
-  const egp = (v: number) => `${v.toLocaleString(locale, { maximumFractionDigits: 0 })} EGP`;
+  const locale = language === "ar" ? "ar-EG" : "en-US";
 
   return (
-    <div className="grid grid-cols-12 gap-8">
-      {/* Header spanning all 12 columns */}
+    <div className="flex flex-col lg:grid lg:grid-cols-[400px_1fr] gap-8 min-h-[600px] w-full">
+      
+      {/* Parameters Sidebar */}
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="col-span-12 card-premium p-8 md:p-12 relative overflow-hidden group border-amber-500/20"
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        className="bg-zinc-900/40 border border-white/[0.03] backdrop-blur-sm rounded-3xl p-8 flex flex-col gap-8 h-fit"
       >
-        {/* Focal Depth Effect */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(251,191,36,0.05),rgba(255,255,255,0))] pointer-events-none" />
-        
-        <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none text-amber-400">
-          <ArrowTrendingUpIcon className="w-48 h-48" />
-        </div>
-        
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-8">
-            <span className="indicator-dot bg-amber-500" />
-            <p className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest">{language === "ar" ? "نمذجة النمو" : "Growth Modeling"}</p>
+        <div>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-zinc-100 font-semibold tracking-tight">
+              {language === "ar" ? "معايير الاستثمار" : "Investment Strategy"}
+            </h3>
+            <Target className="w-4 h-4 text-emerald-500" />
           </div>
-          
-          <h2 className="text-5xl md:text-6xl font-semibold tracking-[-0.03em] mb-4 text-zinc-100">
-            {language === "ar" ? "محاكي الفائدة المركبة" : "Exponential Growth"}
-          </h2>
-          <p className="text-zinc-400 max-w-2xl text-lg leading-relaxed font-medium">
-            {language === "ar" 
-              ? "استشرف مستقبلك المالي من خلال قوة الفائدة المركبة" 
-              : "Visualize the long-term impact of compounding and recurring investments."}
-          </p>
+
+          <div className="space-y-8">
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">
+                  {language === "ar" ? "رأس المال المبدئي" : "Initial Principal"}
+                </Label>
+                <span className="text-xs font-mono text-zinc-300">{(input.principal / 1000).toFixed(0)}k EGP</span>
+              </div>
+              <Slider 
+                value={[input.principal]} 
+                max={5000000} 
+                step={50000}
+                onValueChange={(val: any) => {
+                  const v = Array.isArray(val) ? val[0] : val;
+                  setInput(prev => ({...prev, principal: v}));
+                }}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">
+                  {language === "ar" ? "العائد السنوي المتوقع (%)" : "Expected APY (%)"}
+                </Label>
+                <Badge variant="outline" className="font-mono text-[10px] border-emerald-500/20 text-emerald-500">
+                  {input.annualRate.toFixed(1)}%
+                </Badge>
+              </div>
+              <Slider 
+                value={[input.annualRate]} 
+                max={40} 
+                step={0.5}
+                onValueChange={(val: any) => {
+                  const v = Array.isArray(val) ? val[0] : val;
+                  setInput(prev => ({...prev, annualRate: v}));
+                }}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">
+                  {language === "ar" ? "مدة الاستثمار (سنة)" : "Duration (Years)"}
+                </Label>
+                <span className="text-xs font-mono text-zinc-300">{input.years}Y</span>
+              </div>
+              <Slider 
+                value={[input.years]} 
+                max={40} 
+                step={1}
+                onValueChange={(val: any) => {
+                  const v = Array.isArray(val) ? val[0] : val;
+                  setInput(prev => ({...prev, years: v}));
+                }}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">
+                  {language === "ar" ? "الإيداع الشهري" : "Monthly Top-up"}
+                </Label>
+                <span className="text-xs font-mono text-zinc-300">{(input.monthlyContribution / 1000).toFixed(0)}k EGP</span>
+              </div>
+              <Slider 
+                value={[input.monthlyContribution]} 
+                max={100000} 
+                step={1000}
+                onValueChange={(val: any) => {
+                  const v = Array.isArray(val) ? val[0] : val;
+                  setInput(prev => ({...prev, monthlyContribution: v}));
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-8 border-t border-white/[0.03]">
+           <div className="flex items-center gap-2 mb-4">
+             <Info className="w-3.5 h-3.5 text-zinc-500" />
+             <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">{language === "ar" ? "خلفية رياضية" : "Mathematical Logic"}</span>
+           </div>
+           <p className="text-[11px] text-zinc-400 leading-relaxed italic opacity-70">
+             {language === "ar" 
+               ? "تستخدم النمذجة معادلة الفائدة المركبة الشهرية لضمان أدق النتائج المالية المتوقعة."
+               : "Calculations utilize monthly compounding cycles to reflect real-world financial instrument behaviors accurately."}
+           </p>
         </div>
       </motion.div>
 
-      {/* Input Section - 4 Columns */}
-      <div className="col-span-12 lg:col-span-4 space-y-8">
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="card-premium p-8"
-        >
-          <h3 className="text-zinc-100 font-semibold tracking-tight mb-8">
-            {language === "ar" ? "المعاملات" : "Parameters"}
-          </h3>
-
-          <div className="space-y-6">
-            <div>
-              <label className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest block mb-3 px-1">{language === "ar" ? "رأس المال" : "Starting Principal"}</label>
-              <input 
-                type="number" 
-                value={input.principal || ""} 
-                onChange={(e) => onChange("principal", e.target.value)} 
-                placeholder="0"
-                className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:border-white/20 transition-colors" 
-              />
+      <div className="flex flex-col gap-6">
+        {/* Metric Highlight Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <motion.div whileHover={{ y: -2 }} className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-8 h-40 flex flex-col justify-between relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+               <TrendingUp className="w-12 h-12 text-emerald-500" />
             </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest block mb-3 px-1">{language === "ar" ? "عائد سنوي %" : "APY %"}</label>
-                <input 
-                  type="number" 
-                  step="0.1" 
-                  value={input.annualRate || ""} 
-                  onChange={(e) => onChange("annualRate", e.target.value)} 
-                  placeholder="0"
-                  className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:border-white/20 transition-colors" 
-                />
-              </div>
-              <div>
-                <label className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest block mb-3 px-1">{language === "ar" ? "الأعوام" : "Years"}</label>
-                <input 
-                  type="number" 
-                  value={input.years || ""} 
-                  onChange={(e) => onChange("years", e.target.value)} 
-                  placeholder="0"
-                  className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:border-white/20 transition-colors" 
-                />
-              </div>
+            <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "القيمة المستقبلية" : "Projected Maturity"}</p>
+            <div className="flex flex-col gap-0 border-l-2 border-emerald-500/20 pl-4">
+              <h4 className={cn(
+                "font-bold text-white tracking-tight tabular-nums transition-all duration-300",
+                getCurrencyFontSize(projection.finalValue)
+              )}>
+                {formatWealth(projection.finalValue, locale)}
+              </h4>
+              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
             </div>
+          </motion.div>
 
-            <div>
-              <label className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest block mb-3 px-1">{language === "ar" ? "إيداع شهري" : "Monthly Contribution"}</label>
-              <input 
-                type="number" 
-                value={input.monthlyContribution || ""} 
-                onChange={(e) => onChange("monthlyContribution", e.target.value)} 
-                placeholder="0"
-                className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:border-white/20 transition-colors" 
-              />
+          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 h-40 flex flex-col justify-between">
+             <div className="flex items-center justify-between mb-1">
+               <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{language === "ar" ? "إجمالي الفوائد" : "Net Interest"}</p>
+               <ArrowUpRight className="w-4 h-4 text-emerald-500" />
+             </div>
+             <div className="flex flex-col gap-0 border-l-2 border-emerald-500/20 pl-4">
+               <h4 className={cn(
+                 "font-bold text-emerald-500 tracking-tight tabular-nums transition-all duration-300",
+                 getCurrencyFontSize(projection.totalInterest)
+               )}>
+                 {formatWealth(projection.totalInterest, locale)}
+               </h4>
+               <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
+             </div>
+          </motion.div>
+
+          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 h-40 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{language === "ar" ? "كفاءة النمو" : "Growth Multiplier"}</p>
+              <LineChart className="w-4 h-4 text-zinc-400/50" />
             </div>
-          </div>
-        </motion.div>
-        
-        {/* Comparison card */}
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30, delay: 0.1 }}
-          className="card-premium p-8 bg-amber-500/5"
-        >
-           <p className="text-zinc-400 text-[10px] font-bold uppercase tracking-widest mb-4">{language === "ar" ? "مقارنة الخط الأساسي" : "Baseline Comparison"}</p>
-           <p className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-1 opacity-60">{language === "ar" ? "بدون مساهمات إضافية" : "Without Contributions"}</p>
-           <p className="text-xl font-semibold text-zinc-300 tracking-tight">{egp(projection.futureValueNoContribution)}</p>
-        </motion.div>
-      </div>
+            <h4 className="text-3xl font-bold text-zinc-100 tracking-tight whitespace-nowrap tabular-nums transition-all duration-300">
+              {(projection.finalValue / projection.totalContribution).toFixed(2)}<span className="text-sm text-zinc-500 ms-1 uppercase">x</span>
+            </h4>
+          </motion.div>
+        </div>
 
-      {/* Results Section - 8 Columns */}
-      <div className="col-span-12 lg:col-span-8 space-y-8">
-        {/* Big Final Result */}
+        {/* Wealth Accumulation Chart/Table */}
         <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="card-premium p-8 md:p-12 border-amber-500/10 relative overflow-hidden"
+          className="flex-1 bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 relative overflow-hidden"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(251,191,36,0.03),rgba(255,255,255,0))] pointer-events-none" />
-          <p className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-4">{language === "ar" ? "قيمة المحفظة المتوقعة" : "Projected Portfolio Value"}</p>
-          <h2 className="text-6xl md:text-7xl font-semibold tracking-[-0.03em] text-white">
-            {egp(projection.finalValue)}
-          </h2>
-          <div className="mt-8 pt-8 border-t border-white/5 grid grid-cols-2 gap-8">
+          <div className="flex items-center justify-between mb-8">
             <div>
-              <p className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-2">{language === "ar" ? "إجمالي المساهمات" : "Total Contributions"}</p>
-              <p className="text-2xl font-semibold text-zinc-100 tracking-tight">{egp(projection.totalContribution)}</p>
+              <h3 className="text-zinc-100 font-semibold tracking-tight">{language === "ar" ? "مخطط التراكم السنوي" : "Annual Accumulation Path"}</h3>
+              <p className="text-xs text-zinc-500 mt-1">{language === "ar" ? "تحليل نمو الثروة عبر الزمن" : "Detailed breakdown of interest vs principal contribution"}</p>
             </div>
-            <div>
-              <p className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-2">{language === "ar" ? "الفائدة المكتسبة" : "Interest Earned"}</p>
-              <p className="text-2xl font-semibold text-emerald-400 tracking-tight">{egp(projection.totalInterest)}</p>
-            </div>
+            <Calendar className="w-5 h-5 text-zinc-600" />
           </div>
-        </motion.div>
 
-        {/* Detailed Schedule Table */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="card-premium overflow-hidden"
-        >
-          <div className="px-8 py-6 border-b border-white/5">
-            <h3 className="text-zinc-100 font-semibold tracking-tight">{language === "ar" ? "جدول التراكم" : "Accumulation Schedule"}</h3>
-          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="border-b border-white/5">
-                  <th className="py-4 px-8 text-zinc-400 font-bold text-[10px] uppercase tracking-widest">{language === "ar" ? "السنة" : "Year"}</th>
-                  <th className="py-4 px-8 text-zinc-400 font-bold text-[10px] uppercase tracking-widest text-right">{language === "ar" ? "الإيداعات" : "Deposits"}</th>
-                  <th className="py-4 px-8 text-zinc-400 font-bold text-[10px] uppercase tracking-widest text-right">{language === "ar" ? "الفائدة" : "Interest"}</th>
-                  <th className="py-4 px-8 text-zinc-400 font-bold text-[10px] uppercase tracking-widest text-right">{language === "ar" ? "الرصيد" : "Balance"}</th>
+                <tr className="border-b border-white/[0.03]">
+                  <th className="py-4 text-[10px] font-bold text-zinc-500 uppercase tracking-widest">{language === "ar" ? "السنة" : "Year"}</th>
+                  <th className="py-4 text-right text-[10px] font-bold text-zinc-500 uppercase tracking-widest">{language === "ar" ? "الفائدة السنوية" : "Annual Interest"}</th>
+                  <th className="py-4 text-right text-[10px] font-bold text-zinc-500 uppercase tracking-widest">{language === "ar" ? "الرصيد التراكمي" : "Cumulative Balance"}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
-                {projection.schedule.map((row) => (
-                  <tr key={row.year} className="group hover:bg-white/1 transition-colors">
-                    <td className="py-4 px-8 text-zinc-100 font-medium">{row.year}</td>
-                    <td className="py-4 px-8 text-right text-zinc-400 font-medium tracking-tight">{egp(row.contribution)}</td>
-                    <td className="py-4 px-8 text-right text-emerald-400 font-medium tracking-tight">+{egp(row.interest)}</td>
-                    <td className="py-4 px-8 text-right text-zinc-100 font-semibold tracking-tight">{egp(row.endBalance)}</td>
-                  </tr>
-                ))}
+              <tbody className="divide-y divide-white/[0.03]">
+                <AnimatePresence mode="popLayout">
+                  {projection.schedule.map((row, i) => (
+                     <motion.tr 
+                      key={row.year}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      className="group hover:bg-white/[0.02] transition-colors"
+                     >
+                       <td className="py-4">
+                         <Badge variant="outline" className="font-mono text-[11px] bg-zinc-950 border-white/5">Y{row.year}</Badge>
+                       </td>
+                       <td className="py-4 text-right font-mono text-xs text-emerald-500">+{row.interest.toLocaleString(locale)}</td>
+                       <td className="py-4 text-right font-mono text-xs text-zinc-100 font-semibold">{row.balance.toLocaleString(locale)}</td>
+                     </motion.tr>
+                  ))}
+                </AnimatePresence>
               </tbody>
             </table>
           </div>

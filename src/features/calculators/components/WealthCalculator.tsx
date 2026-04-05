@@ -11,9 +11,10 @@ import {
   Info,
   Wallet
 } from "lucide-react";
-import { Slider } from "@/components/ui/slider";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/shared/components/ui/slider";
+import { Label } from "@/shared/components/ui/label";
+import { Badge } from "@/shared/components/ui/badge";
+import { cn, getCurrencyFontSize, formatWealth } from "@/shared/utils/utils";
 import { 
   AreaChart, 
   Area, 
@@ -37,9 +38,9 @@ export function WealthCalculator() {
   useEffect(() => setIsMounted(true), []);
 
   const [inputs, setInputs] = useState({
-    cash_egp: 1000000,
-    cash_usd: 5000,
-    gold_grams: 50,
+    cash_egp: 0,
+    cash_usd: 0,
+    gold_grams: 0,
   });
 
   const [assumptions, setAssumptions] = useState({
@@ -103,7 +104,10 @@ export function WealthCalculator() {
                 value={[inputs.cash_egp]} 
                 max={5000000} 
                 step={10000}
-                onValueChange={([v]) => setInputs(prev => ({...prev, cash_egp: v}))}
+                onValueChange={(val: any) => {
+                  const v = Array.isArray(val) ? val[0] : val;
+                  setInputs(prev => ({...prev, cash_egp: v}));
+                }}
               />
             </div>
 
@@ -116,7 +120,10 @@ export function WealthCalculator() {
                 value={[inputs.gold_grams]} 
                 max={500} 
                 step={1}
-                onValueChange={([v]) => setInputs(prev => ({...prev, gold_grams: v}))}
+                onValueChange={(val: any) => {
+                  const v = Array.isArray(val) ? val[0] : val;
+                  setInputs(prev => ({...prev, gold_grams: v}));
+                }}
               />
             </div>
           </div>
@@ -140,7 +147,10 @@ export function WealthCalculator() {
                 value={[assumptions.inflationRate]} 
                 max={100} 
                 step={1}
-                onValueChange={([v]) => setAssumptions(prev => ({...prev, inflationRate: v}))}
+                onValueChange={(val: any) => {
+                  const v = Array.isArray(val) ? val[0] : val;
+                  setAssumptions(prev => ({...prev, inflationRate: v}));
+                }}
               />
               <div className="flex justify-between text-[10px] text-zinc-600 font-bold">
                 <span>0%</span>
@@ -166,25 +176,41 @@ export function WealthCalculator() {
 
       <div className="flex flex-col gap-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-6">
-            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "إجمالي الثروة (EGP)" : "Total Assets (EGP)"}</p>
-            <h4 className="text-3xl font-semibold text-white tracking-tight">{calculations.totalEgp.toLocaleString(locale)}</h4>
+          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 flex flex-col justify-between h-40">
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "إجمالي الثروة" : "Total Assets"}</p>
+            <div className="flex flex-col gap-0">
+              <h4 className={cn(
+                "font-bold text-white tracking-tight tabular-nums transition-all duration-300",
+                getCurrencyFontSize(calculations.totalEgp)
+              )}>
+                {formatWealth(calculations.totalEgp, locale)}
+              </h4>
+              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
+            </div>
           </motion.div>
 
-          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-6 overflow-hidden relative">
+          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 h-40 overflow-hidden relative flex flex-col justify-between">
              <div className="absolute top-0 right-0 p-4 opacity-10">
                <AlertCircle className="w-12 h-12 text-rose-500" />
              </div>
             <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "خسارة القوة الشرائية" : "Projected 1Y Loss"}</p>
-            <h4 className="text-3xl font-semibold text-rose-400 tracking-tight">-{Math.round(calculations.lossPotential).toLocaleString(locale)}</h4>
+            <div className="flex flex-col gap-0 border-l-2 border-rose-500/20 pl-4">
+              <h4 className={cn(
+                "font-bold text-rose-400 tracking-tight tabular-nums transition-all duration-300",
+                getCurrencyFontSize(calculations.lossPotential)
+              )}>
+                -{formatWealth(calculations.lossPotential, locale)}
+              </h4>
+              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">EGP</span>
+            </div>
           </motion.div>
 
-          <motion.div whileHover={{ y: -2 }} className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-6">
+          <motion.div whileHover={{ y: -2 }} className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-8 h-40 transition-colors flex flex-col justify-between">
             <div className="flex items-center justify-between mb-1">
               <p className="text-[10px] text-emerald-500/80 font-bold uppercase tracking-widest">{language === "ar" ? "مؤشر الحماية" : "Protection Score"}</p>
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
             </div>
-            <h4 className="text-3xl font-semibold text-emerald-500 tracking-tight">68%</h4>
+            <h4 className="text-4xl font-bold text-emerald-500 tracking-tight tabular-nums">68%</h4>
           </motion.div>
         </div>
 
