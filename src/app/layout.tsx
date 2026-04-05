@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { LanguageProvider } from "@/context/LanguageContext";
+import { LanguageProvider } from "@/shared/context/LanguageContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,29 +14,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Financial Shield | الدرع المالي - Protect Your Wealth",
+  title: "WealthGuard - Protect Your Wealth From Inflation & Currency Collapse",
   description:
-    "Calculate real wealth, plan your pension, and understand financial markets in Egypt. احسب ثروتك الحقيقية وخطط لمستقبلك المالي",
+    "Understand your real wealth, track market data, and design financial protection strategies for the Egyptian market. احم ثروتك من التضخم والانهيار الاقتصادي",
   keywords: [
-    "wealth tracker",
+    "wealth protection",
     "exchange rates",
     "gold prices",
     "financial planning",
     "Egypt",
     "EGP",
     "USD",
-    "كاشف الثروة",
+    "inflation",
+    "currency",
+    "حماية الثروة",
     "أسعار الصرف",
     "أسعار الذهب",
-    "التخطيط المالي",
     "مصر",
   ],
   openGraph: {
-    title: "Financial Shield - حماية ثروتك",
+    title: "WealthGuard - Asset Protection Platform",
     description:
-      "Know your real wealth in a world of currency collapse. اعرف قيمة أموالك الحقيقية",
+      "Protect your wealth from inflation and economic collapse with real-time market data and financial calculators.",
     type: "website",
-    locale: "ar_EG",
+    locale: "en_US",
   },
 };
 
@@ -47,12 +48,15 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="ar"
-      dir="rtl"
+      lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100">
-        <LanguageProvider>{children}</LanguageProvider>
+      <body className="min-h-screen w-full bg-zinc-950 text-zinc-100 font-body">
+        <LanguageProvider>
+          <div className="grid grid-cols-[280px_1fr] gap-0 min-h-screen">
+            {children}
+          </div>
+        </LanguageProvider>
       </body>
     </html>
   );

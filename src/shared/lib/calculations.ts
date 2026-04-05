@@ -1,7 +1,8 @@
 import {
   EXCHANGE_RATES,
+  MARKET_METRICS,
   YEARS_DATA,
-  PENSION_ALLOCATION,
+  WEALTH_PRESERVATION_MODEL,
 } from "./constants";
 
 export interface AssetValue {
@@ -13,30 +14,29 @@ export interface AssetValue {
 export interface PensionSplit {
   gold: number;
   hardCurrency: number;
-  immediate: number;
+  longTerm: number;
 }
 
-// Convert EGP to other currencies
+// Convert EGP to other benchmarks
 export function convertEGP(egpAmount: number): AssetValue {
-  const usd = egpAmount / EXCHANGE_RATES.EGP_TO_USD;
-  const goldGrams = usd / EXCHANGE_RATES.GOLD_PRICE_USD_PER_GRAM;
+  const usd = egpAmount / EXCHANGE_RATES.USD_TO_EGP;
+  const gold24kGrams = egpAmount / EXCHANGE_RATES.GOLD_PRICE_EGP_PER_GRAM_24K;
 
   return {
     egp: egpAmount,
     usd: parseFloat(usd.toFixed(2)),
-    goldGrams: parseFloat(goldGrams.toFixed(2)),
+    goldGrams: parseFloat(gold24kGrams.toFixed(3)),
   };
 }
 
-// Calculate pension allocation
+// Calculate enterprise-grade pension allocation
 export function calculatePensionSplit(
   monthlyPension: number
 ): { amounts: PensionSplit; breakdown: Record<string, any> } {
   const amounts: PensionSplit = {
-    gold: (monthlyPension * PENSION_ALLOCATION.GOLD.percent) / 100,
-    hardCurrency:
-      (monthlyPension * PENSION_ALLOCATION.HARD_CURRENCY.percent) / 100,
-    immediate: (monthlyPension * PENSION_ALLOCATION.IMMEDIATE.percent) / 100,
+    gold: (monthlyPension * WEALTH_PRESERVATION_MODEL.GOLD.percent) / 100,
+    hardCurrency: (monthlyPension * WEALTH_PRESERVATION_MODEL.HARD_CURRENCY.percent) / 100,
+    longTerm: (monthlyPension * WEALTH_PRESERVATION_MODEL.LIQUID_CASH.percent) / 100,
   };
 
   const breakdown = {
@@ -44,58 +44,56 @@ export function calculatePensionSplit(
       egp: amounts.gold,
       usd: convertEGP(amounts.gold).usd,
       grams: convertEGP(amounts.gold).goldGrams,
-      icon: PENSION_ALLOCATION.GOLD.icon,
-      label: PENSION_ALLOCATION.GOLD.label,
+      icon: WEALTH_PRESERVATION_MODEL.GOLD.icon,
+      label: WEALTH_PRESERVATION_MODEL.GOLD.label,
     },
     hardCurrency: {
       egp: amounts.hardCurrency,
       usd: convertEGP(amounts.hardCurrency).usd,
-      icon: PENSION_ALLOCATION.HARD_CURRENCY.icon,
-      label: PENSION_ALLOCATION.HARD_CURRENCY.label,
+      icon: WEALTH_PRESERVATION_MODEL.HARD_CURRENCY.icon,
+      label: WEALTH_PRESERVATION_MODEL.HARD_CURRENCY.label,
     },
-    immediate: {
-      egp: amounts.immediate,
-      usd: convertEGP(amounts.immediate).usd,
-      icon: PENSION_ALLOCATION.IMMEDIATE.icon,
-      label: PENSION_ALLOCATION.IMMEDIATE.label,
+    longTerm: {
+      egp: amounts.longTerm,
+      usd: convertEGP(amounts.longTerm).usd,
+      icon: WEALTH_PRESERVATION_MODEL.LIQUID_CASH.icon,
+      label: WEALTH_PRESERVATION_MODEL.LIQUID_CASH.label,
     },
   };
 
   return { amounts, breakdown };
 }
 
-// Simulate wealth growth through different investment paths
+// Simulate wealth growth using high-fidelity market benchmarks
 export function simulateWealthGrowth(initialAmount: number) {
   const years = YEARS_DATA.CURRENT_YEAR - YEARS_DATA.BASE_YEAR;
   const paths = {
-    savingsAccount: { values: [] as number[], label: "Savings Account (No Growth)" },
-    certificateOfDeposit: { values: [] as number[], label: "Certificates of Deposit" },
-    goldAndAssets: { values: [] as number[], label: "Gold & Real Assets" },
+    standardSavings: { values: [] as number[], label: "Standard EGP Savings (Inflation Impact)" },
+    pensionCertificates: { values: [] as number[], label: "High-Yield Bank Certificates (27%)" },
+    diversifiedGoldRealEstate: { values: [] as number[], label: "Diversified Equity (Gold/Real Estate Value Preservation)" },
   };
 
-  let savingsValue = initialAmount;
-  let cdValue = initialAmount;
-  let goldValue = initialAmount;
+  let certificateValue = initialAmount;
+  let diversifiedValue = initialAmount;
 
-  // Path 1: Savings account (loses to inflation)
+  // Path 1: Savings (EGP devaluation impact)
   for (let i = 0; i <= years; i++) {
-    const inflationAdjusted =
-      initialAmount / Math.pow(1 + YEARS_DATA.INFLATION_RATE_ANNUAL_EGYPT, i);
-    paths.savingsAccount.values.push(parseFloat(inflationAdjusted.toFixed(2)));
+    const valueAdjusted = initialAmount / Math.pow(1 + MARKET_METRICS.INFLATION_RATE_EGYPT, i);
+    paths.standardSavings.values.push(parseFloat(valueAdjusted.toFixed(2)));
   }
 
-  // Path 2: Certificates of Deposit
+  // Path 2: Certificates of Deposit (Compounding)
   for (let i = 0; i <= years; i++) {
-    cdValue = initialAmount * Math.pow(1 + YEARS_DATA.CERTIFICATE_RATE, i);
-    paths.certificateOfDeposit.values.push(parseFloat(cdValue.toFixed(2)));
+    certificateValue = initialAmount * Math.pow(1 + MARKET_METRICS.SAVINGS_CERTIFICATE_RATE, i);
+    paths.pensionCertificates.values.push(parseFloat(certificateValue.toFixed(2)));
   }
 
-  // Path 3: Gold and Real Assets (historical Egyptian gold returns ~5-8% annually)
-  // Using conservative 6% annual return (less than inflation, but preserving value)
-  const goldReturnRate = 0.06;
+  // Path 3: Diversified Preservation (Asset Growth)
+  // Weighted blend of Gold and Real Estate Growth (~22% blended)
+  const blendedGrowthRate = 0.22;
   for (let i = 0; i <= years; i++) {
-    goldValue = initialAmount * Math.pow(1 + goldReturnRate, i);
-    paths.goldAndAssets.values.push(parseFloat(goldValue.toFixed(2)));
+    diversifiedValue = initialAmount * Math.pow(1 + blendedGrowthRate, i);
+    paths.diversifiedGoldRealEstate.values.push(parseFloat(diversifiedValue.toFixed(2)));
   }
 
   return paths;
@@ -110,7 +108,7 @@ export function calculatePurchasingPowerLoss(
 
   if (currency === "EGP") {
     const inflationFactor = Math.pow(
-      1 + YEARS_DATA.INFLATION_RATE_ANNUAL_EGYPT,
+      1 + MARKET_METRICS.INFLATION_RATE_EGYPT,
       years
     );
     const equivalentNeeded = initialAmount * inflationFactor;
