@@ -52,9 +52,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-screen w-full bg-zinc-950 text-zinc-100 font-body">
+      <body className="min-h-screen w-full bg-zinc-950 text-zinc-100 font-body overflow-x-hidden">
         <LanguageProvider>
-          <div className="grid grid-cols-[280px_1fr] gap-0 min-h-screen">
+          <div className="flex flex-col lg:flex-row min-h-screen w-full transition-all duration-300 ease-in-out">
             {children}
           </div>
         </LanguageProvider>
