@@ -29,7 +29,7 @@ An all-in-one financial tool for Egyptians to track wealth in real value, plan r
 - Higher gap = pound is more overvalued officially
 
 ### 5. **Real-Time Market Data** 🔄
-Live integration with CBE rates, gold prices, and market analysis
+Live integration with CBE rates, gold prices, and market analy  sis
 
 ---
 
