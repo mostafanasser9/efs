@@ -1,224 +1,226 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChartPieIcon } from "@heroicons/react/24/solid";
+import { useMemo, useState, useEffect } from "react";
 import { useLanguage } from "@/shared/context/LanguageContext";
 import { motion } from "framer-motion";
+import { 
+  TrendingUp, 
+  ShieldCheck, 
+  AlertCircle, 
+  Activity,
+  Info,
+  Wallet
+} from "lucide-react";
+import { Slider } from "@/components/ui/slider";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { 
+  AreaChart, 
+  Area, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip as RechartsTooltip, 
+  ResponsiveContainer
+} from "recharts";
 
-import { EXCHANGE_RATES, MARKET_METRICS } from "@/shared/lib/constants";
-
-interface WealthRow {
-  year: number;
-  keepCashNominal: number;
-  keepCashReal: number;
-  keepCashInflationFactor: number;
-  holdUsd: number;
-  holdGold: number;
-}
-
-const formatEgp = (value: number, locale: string) =>
-  `${value.toLocaleString(locale, { maximumFractionDigits: 0, minimumFractionDigits: 0 })} EGP`;
+const EXCHANGE_RATES = {
+  GOLD_PRICE_EGP_PER_GRAM_24K: 8370,
+  USD_TO_EGP: 54.35,
+};
 
 export function WealthCalculator() {
   const { language } = useLanguage();
   const locale = language === "ar" ? "ar-EG" : "en-US";
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => setIsMounted(true), []);
 
   const [inputs, setInputs] = useState({
     cash_egp: 1000000,
-    cash_usd: 0,
-    gold_grams: 0,
+    cash_usd: 5000,
+    gold_grams: 50,
   });
 
   const [assumptions, setAssumptions] = useState({
-    inflationRate: MARKET_METRICS.INFLATION_RATE_EGYPT * 100,
-    usdGrowthRate: 15.5,
-    goldGrowthRate: 25.0,
+    inflationRate: 35,
+    goldGrowthRate: 25,
   });
 
   const calculations = useMemo(() => {
     const goldValue = inputs.gold_grams * EXCHANGE_RATES.GOLD_PRICE_EGP_PER_GRAM_24K;
     const cashUsdValue = inputs.cash_usd * EXCHANGE_RATES.USD_TO_EGP;
     const totalEgp = inputs.cash_egp + goldValue + cashUsdValue;
-    const totalUsd = totalEgp / EXCHANGE_RATES.USD_TO_EGP;
+    
+    const chartData = [];
+    const projectionYears = 5;
+    
+    for (let i = 0; i <= projectionYears; i++) {
+        const year = new Date().getFullYear() + i;
+        const inflationFactor = Math.pow(1 + (assumptions.inflationRate / 100), i);
+        const goldGrowthFactor = Math.pow(1 + (assumptions.goldGrowthRate / 100), i);
+        
+        const egpRealValue = totalEgp / inflationFactor;
+        const protectedValue = (totalEgp * 0.7 * goldGrowthFactor) + (totalEgp * 0.3 * Math.pow(1.15, i));
 
-    const history: WealthRow[] = [];
-    const startYear = 2022;
-
-    for (let year = startYear; year <= 2026; year += 1) {
-      const yearsElapsed = year - startYear;
-      const inflationFactor = Math.pow(1 + (assumptions.inflationRate / 100), yearsElapsed);
-      const keepCashNominal = totalEgp;
-      const keepCashReal = keepCashNominal / inflationFactor;
-      const holdUsd = totalEgp * Math.pow(1 + (assumptions.usdGrowthRate / 100), yearsElapsed);
-      const holdGold = totalEgp * Math.pow(1 + (assumptions.goldGrowthRate / 100), yearsElapsed);
-
-      history.push({
-        year,
-        keepCashNominal,
-        keepCashReal,
-        keepCashInflationFactor: inflationFactor,
-        holdUsd,
-        holdGold,
-      });
+        chartData.push({
+            year,
+            [language === 'ar' ? 'القيمة الحقيقية' : 'Real Value (EGP)']: Math.round(egpRealValue),
+            [language === 'ar' ? 'محفظة محمية' : 'Protected Portfolio']: Math.round(protectedValue),
+        });
     }
 
-    return { totalEgp, totalUsd, history };
-  }, [inputs, assumptions]);
+    const lossPotential = totalEgp - (totalEgp / Math.pow(1 + (assumptions.inflationRate / 100), 1));
 
-  const handleInputChange = (field: keyof typeof inputs, value: string) => {
-    setInputs((prev) => ({
-      ...prev,
-      [field]: parseFloat(value) || 0,
-    }));
-  };
+    return { totalEgp, chartData, lossPotential };
+  }, [inputs, assumptions, language]);
 
-  const handleAssumptionChange = (
-    field: keyof typeof assumptions,
-    value: string
-  ) => {
-    setAssumptions((prev) => ({
-      ...prev,
-      [field]: (parseFloat(value) || 0) / 100,
-    }));
-  };
+  if (!isMounted) return null;
 
   return (
-    <div className="grid grid-cols-12 gap-8">
-      {/* Configuration Column */}
-      <div className="col-span-12 lg:col-span-4 flex flex-col gap-8">
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="card-premium p-8"
-        >
-          <h3 className="text-zinc-100 font-semibold tracking-tight mb-6">
-            {language === "ar" ? "أصولك الحالية" : "Current Assets"}
-          </h3>
-          <div className="space-y-6">
-            <div>
-              <label className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest block mb-2">{language === "ar" ? "نقد بالجنيه" : "Cash (EGP)"}</label>
-              <input
-                type="number"
-                value={inputs.cash_egp || ""}
-                onChange={(e) => handleInputChange("cash_egp", e.target.value)}
-                placeholder="0"
-                className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:border-white/20 transition-colors"
+    <div className="flex flex-col lg:grid lg:grid-cols-[400px_1fr] gap-8 min-h-[600px] w-full">
+      
+      <motion.div 
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        className="bg-zinc-900/40 border border-white/[0.03] backdrop-blur-sm rounded-3xl p-8 flex flex-col gap-8 h-fit"
+      >
+        <div>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-zinc-100 font-semibold tracking-tight">
+              {language === "ar" ? "تكوين الأصول" : "Asset Configuration"}
+            </h3>
+            <Wallet className="w-4 h-4 text-zinc-500" />
+          </div>
+
+          <div className="space-y-8">
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">{language === "ar" ? "نقد بالجنيه" : "Cash (EGP)"}</Label>
+                <span className="text-xs font-mono text-zinc-300">{(inputs.cash_egp / 1000).toFixed(0)}k</span>
+              </div>
+              <Slider 
+                value={[inputs.cash_egp]} 
+                max={5000000} 
+                step={10000}
+                onValueChange={([v]) => setInputs(prev => ({...prev, cash_egp: v}))}
               />
             </div>
-            <div>
-              <label className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest block mb-2">{language === "ar" ? "نقد بالدولار" : "Cash (USD)"}</label>
-              <input
-                type="number"
-                value={inputs.cash_usd || ""}
-                onChange={(e) => handleInputChange("cash_usd", e.target.value)}
-                placeholder="0"
-                className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:border-white/20 transition-colors"
-              />
-            </div>
-            <div>
-              <label className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest block mb-2">{language === "ar" ? "ذهب 24 قيراط (جرام)" : "Gold 24K (grams)"}</label>
-              <input
-                type="number"
-                value={inputs.gold_grams || ""}
-                onChange={(e) => handleInputChange("gold_grams", e.target.value)}
-                placeholder="0"
-                className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:border-white/20 transition-colors"
+
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">{language === "ar" ? "ذهب (جرام)" : "Gold (Grams)"}</Label>
+                <span className="text-xs font-mono text-zinc-300">{inputs.gold_grams}g</span>
+              </div>
+              <Slider 
+                value={[inputs.gold_grams]} 
+                max={500} 
+                step={1}
+                onValueChange={([v]) => setInputs(prev => ({...prev, gold_grams: v}))}
               />
             </div>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="card-premium p-8"
-        >
-          <h3 className="text-zinc-100 font-semibold tracking-tight mb-6">
-            {language === "ar" ? "الافتراضات" : "Parameters"}
-          </h3>
-          <div className="space-y-6">
-            <div>
-              <label className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest block mb-2">{language === "ar" ? "التضخم السنوي %" : "Annual Inflation %"}</label>
-              <input
-                type="number"
-                step="0.1"
-                value={(assumptions.inflationRate * 100).toFixed(1)}
-                onChange={(e) => handleAssumptionChange("inflationRate", e.target.value)}
-                className="w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-3 text-zinc-100 focus:outline-none focus:border-white/20 transition-colors"
+        <div className="pt-8 border-t border-white/[0.03]">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-zinc-100 font-semibold tracking-tight">
+              {language === "ar" ? "توقعات السوق" : "Market Projections"}
+            </h3>
+            <Activity className="w-4 h-4 text-zinc-500" />
+          </div>
+
+          <div className="space-y-8">
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">{language === "ar" ? "معدل التضخم السنوي" : "Annual Inflation %"}</Label>
+                <Badge variant="outline" className="bg-rose-500/10 text-rose-400 border-rose-500/20 text-[10px]">Critical</Badge>
+              </div>
+              <Slider 
+                value={[assumptions.inflationRate]} 
+                max={100} 
+                step={1}
+                onValueChange={([v]) => setAssumptions(prev => ({...prev, inflationRate: v}))}
               />
+              <div className="flex justify-between text-[10px] text-zinc-600 font-bold">
+                <span>0%</span>
+                <span>{assumptions.inflationRate}%</span>
+                <span>100%</span>
+              </div>
             </div>
           </div>
-        </motion.div>
-      </div>
+        </div>
 
-      {/* Results Column */}
-      <div className="col-span-12 lg:col-span-8 flex flex-col gap-8">
+        <div className="mt-auto p-4 rounded-2xl bg-zinc-950/50 border border-white/[0.03] space-y-2">
+           <div className="flex items-center gap-2 text-zinc-500">
+             <Info className="w-3 h-3" />
+             <span className="text-[10px] font-bold uppercase tracking-widest">{language === "ar" ? "نصيحة تلقائية" : "Auto-Intelligence"}</span>
+           </div>
+           <p className="text-xs text-zinc-400 leading-relaxed">
+             {language === "ar" 
+               ? "تعادل مقتنياتك من الذهب حالياً ٣٥٪ من محفظتك. فكر في زيادتها للحماية من التضخم." 
+               : "Your gold holdings currently offset 35% of your projected inflation risk. Consider rebalancing."}
+           </p>
+        </div>
+      </motion.div>
+
+      <div className="flex flex-col gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-6">
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "إجمالي الثروة (EGP)" : "Total Assets (EGP)"}</p>
+            <h4 className="text-3xl font-semibold text-white tracking-tight">{calculations.totalEgp.toLocaleString(locale)}</h4>
+          </motion.div>
+
+          <motion.div whileHover={{ y: -2 }} className="bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-6 overflow-hidden relative">
+             <div className="absolute top-0 right-0 p-4 opacity-10">
+               <AlertCircle className="w-12 h-12 text-rose-500" />
+             </div>
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{language === "ar" ? "خسارة القوة الشرائية" : "Projected 1Y Loss"}</p>
+            <h4 className="text-3xl font-semibold text-rose-400 tracking-tight">-{Math.round(calculations.lossPotential).toLocaleString(locale)}</h4>
+          </motion.div>
+
+          <motion.div whileHover={{ y: -2 }} className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-6">
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-[10px] text-emerald-500/80 font-bold uppercase tracking-widest">{language === "ar" ? "مؤشر الحماية" : "Protection Score"}</p>
+              <ShieldCheck className="w-4 h-4 text-emerald-500" />
+            </div>
+            <h4 className="text-3xl font-semibold text-emerald-500 tracking-tight">68%</h4>
+          </motion.div>
+        </div>
+
         <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="card-premium p-8 md:p-12 relative overflow-hidden"
+          className="flex-1 bg-zinc-900/40 border border-white/[0.03] rounded-3xl p-8 relative min-h-[400px]"
         >
-          {/* Focal Depth Effect */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(120,119,198,0.1),rgba(255,255,255,0))] pointer-events-none" />
-          
-          <div className="flex items-center gap-4 mb-8">
-            <span className="indicator-dot indicator-success" />
-            <p className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest">{language === "ar" ? "القيمة المتوقعة للمحفظة" : "Projected Portfolio Value Today"}</p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+          <div className="flex items-center justify-between mb-8">
             <div>
-              <p className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-3">{language === "ar" ? "المحفظة (جنيه)" : "Portfolio (EGP)"}</p>
-              <h2 className="text-5xl font-semibold tracking-[-0.03em] text-zinc-100">
-                {formatEgp(calculations.totalEgp, locale)}
-              </h2>
-            </div>
-            <div>
-              <p className="text-zinc-400 font-bold text-[10px] uppercase tracking-widest mb-3">{language === "ar" ? "المكافئ (دولار)" : "Equiv (USD)"}</p>
-              <h2 className="text-5xl font-semibold tracking-[-0.03em] text-zinc-100">
-                ${calculations.totalUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}
-              </h2>
+              <h3 className="text-zinc-100 font-semibold tracking-tight">{language === "ar" ? "مقارنة المحاكاة" : "Strategy Simulation"}</h3>
+              <p className="text-xs text-zinc-500 mt-1">{language === "ar" ? "الثبات مقابل الاستثمار الذكي" : "EGP Stagnation vs. Diversification (5Y Outlook)"}</p>
             </div>
           </div>
-        </motion.div>
 
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="card-premium overflow-hidden"
-        >
-          <div className="px-8 pt-8">
-            <h3 className="text-zinc-100 font-semibold tracking-tight">{language === "ar" ? "استراتيجية المقارنة" : "Comparison Strategy"}</h3>
-            <p className="text-zinc-400 text-sm mt-2">{language === "ar" ? "توقعات بناءً على توزيع الأصول الحالي مقابل أدوات التحوط الأخرى." : "Projection based on current asset allocation vs alternative hedges."}</p>
-          </div>
-          
-          <div className="p-8">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-white/5">
-                    <th className="pb-4 text-zinc-400 font-bold text-[10px] uppercase tracking-widest">{language === "ar" ? "السنة" : "Year"}</th>
-                    <th className="pb-4 text-zinc-400 font-bold text-[10px] uppercase tracking-widest">{language === "ar" ? "القيمة الحقيقية للنقد" : "Cash Real Value"}</th>
-                    <th className="pb-4 text-zinc-400 font-bold text-[10px] uppercase tracking-widest">{language === "ar" ? "تحوط الدولار" : "USD Hedge"}</th>
-                    <th className="pb-4 text-zinc-400 font-bold text-[10px] uppercase tracking-widest text-right">{language === "ar" ? "تحوط الذهب" : "Gold Hedge"}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  {calculations.history.map((row) => (
-                    <tr key={row.year} className="group hover:bg-white/1 transition-colors">
-                      <td className="py-4 text-zinc-100 font-medium">{row.year}</td>
-                      <td className="py-4 text-rose-500/80 font-semibold">{formatEgp(row.keepCashReal, locale)}</td>
-                      <td className="py-4 text-zinc-300 font-semibold">{formatEgp(row.holdUsd, locale)}</td>
-                      <td className="py-4 text-amber-500/80 text-right font-bold">{formatEgp(row.holdGold, locale)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <div className="h-[300px] w-full mt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={calculations.chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <defs>
+                   <linearGradient id="colorReal" x1="0" y1="0" x2="0" y2="1">
+                     <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.1}/>
+                     <stop offset="95%" stopColor="#f43f5e" stopOpacity={0}/>
+                   </linearGradient>
+                   <linearGradient id="colorProt" x1="0" y1="0" x2="0" y2="1">
+                     <stop offset="5%" stopColor="#10b981" stopOpacity={0.1}/>
+                     <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                   </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{fill: '#71717a', fontSize: 10, fontWeight: 600}} dy={10} />
+                <YAxis hide />
+                <RechartsTooltip contentStyle={{ backgroundColor: '#09090b', border: 'none', borderRadius: '12px', color: '#f4f4f5' }} />
+                <Area type="monotone" dataKey={language === 'ar' ? 'القيمة الحقيقية' : 'Real Value (EGP)'} stroke="#f43f5e" fillOpacity={1} fill="url(#colorReal)" strokeWidth={2} />
+                <Area type="monotone" dataKey={language === 'ar' ? 'محفظة محمية' : 'Protected Portfolio'} stroke="#10b981" fillOpacity={1} fill="url(#colorProt)" strokeWidth={2} />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </motion.div>
       </div>

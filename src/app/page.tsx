@@ -6,6 +6,7 @@ import { useLanguage } from "@/shared/context/LanguageContext";
 import { Sidebar } from "@/shared/components/Sidebar";
 import { Header } from "@/shared/components/Header";
 import { SystemFooter } from "@/shared/components/SystemFooter";
+import { CommandMenu } from "@/shared/components/CommandMenu";
 import { MarketDataDisplay } from "@/features/dashboard/components/MarketDataDisplay";
 import { CurrencyRatesBoard } from "@/features/exchange/components/CurrencyRatesBoard";
 import { WealthCalculator } from "@/features/calculators/components/WealthCalculator";
@@ -39,6 +40,13 @@ export default function Home() {
     setIsRefreshing(false);
   };
 
+  // Listen for global tab changes from components
+  useEffect(() => {
+    const handleTabChange = (e: any) => setActiveTab(e.detail);
+    window.addEventListener('changeTab', handleTabChange);
+    return () => window.removeEventListener('changeTab', handleTabChange);
+  }, []);
+
   // Set RTL direction on document root
   useEffect(() => {
     const htmlElement = document.documentElement;
@@ -53,6 +61,9 @@ export default function Home() {
 
   return (
     <>
+      {/* Command Palette */}
+      <CommandMenu onTabChange={(tab) => setActiveTab(tab as Tab)} />
+
       {/* Sidebar */}
       <Sidebar 
         activeTab={activeTab} 
@@ -66,9 +77,12 @@ export default function Home() {
         <Header activeTab={activeTab} />
         
         {/* Simplified Intro Header - Redesigned to integrate with Header */}
-        <div className="p-8 lg:p-12 pb-4">
+        <div className="px-8 lg:px-12 py-4 mt-20 lg:mt-0">
           <div className="max-w-7xl mx-auto w-full px-4 md:px-0">
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-2 lg:hidden mb-4">
+              {/* BRAND LOCKUP REMOVED - NOW IN STICKY TOP BAR */}
+            </div>
+            <div className="flex items-center gap-2">
               <span className="indicator-dot indicator-success animate-pulse shrink-0" />
               <p className="text-zinc-500 font-bold text-[10px] uppercase tracking-widest break-all">
                 {language === "ar" ? "محدث بالكامل" : "Live • Synchronized Feed"}
@@ -79,7 +93,7 @@ export default function Home() {
 
         {/* 12-Column Layout Container */}
         <main className="flex-1 w-full container-premium">
-          <div className="max-w-7xl mx-auto p-4 md:p-8 lg:p-12 pt-0 w-full grid grid-cols-12 gap-4 md:gap-8">
+          <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-12 w-full grid grid-cols-12 gap-4 md:gap-8">
             <AnimatePresence mode="wait">
               <motion.div 
                 key={activeTab}

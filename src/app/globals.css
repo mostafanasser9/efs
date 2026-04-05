@@ -53,6 +53,15 @@ body {
   border-color: rgba(255, 255, 255, 0.03);
 }
 
+/* ======== Invisibility Layer: Stripe Scrollbar Mode ======== */
+.scrollbar-hide {
+  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Safari/Chrome */
+}
+
 /* ======== Optical Typography Scale ======== */
 .text-display {
   font-size: 2.25rem;
@@ -95,6 +104,32 @@ body {
 .text-body-muted {
   color: #a1a1aa;
   line-height: 1.625;
+}
+
+/* ======== Global Scrollbars ======== */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.zinc.800') transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: theme('colors.zinc.800');
+    border-radius: 20px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.zinc.700');
+  }
 }
 
 /* ======== Grid & Spacing ======== */

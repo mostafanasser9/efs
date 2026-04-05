@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -54,9 +55,11 @@ export default function RootLayout({
     >
       <body className="h-screen w-full bg-zinc-950 text-zinc-100 font-body overflow-hidden">
         <LanguageProvider>
-          <div className="flex flex-col lg:grid lg:grid-cols-[280px_1fr] h-screen w-full transition-all duration-300 ease-in-out">
-            {children}
-          </div>
+          <TooltipProvider>
+            <div className="flex flex-col lg:grid lg:grid-cols-[280px_1fr] h-screen w-full transition-all duration-300 ease-in-out">
+              {children}
+            </div>
+          </TooltipProvider>
         </LanguageProvider>
         <SpeedInsights />
       </body>

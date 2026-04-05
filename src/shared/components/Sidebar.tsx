@@ -2,6 +2,10 @@
 
 import {
   ArrowTrendingUpIcon,
+  SunIcon,
+  MoonIcon,
+  Cog6ToothIcon,
+  UserCircleIcon,
   GlobeAltIcon,
   CurrencyDollarIcon,
   ChartPieIcon,
@@ -25,14 +29,15 @@ type Tab = "overview" | "rates" | "wealth" | "metals" | "zakat" | "savings";
 export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: SidebarProps) {
   const { language, setLanguage } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [isDark, setIsDark] = useState(true);
   const isRtl = language === "ar";
 
   const navItems = [
     {
       id: "overview" as Tab,
-      label: language === "ar" ? "نظرة عامة" : "Overview",
+      label: language === "ar" ? "مركز القيادة" : "Pulse Control",
       icon: ArrowTrendingUpIcon,
-      description: language === "ar" ? "أسعار السوق" : "Market Data",
+      description: language === "ar" ? "نظرة شاملة" : "Market Overview",
     },
     {
       id: "rates" as Tab,
@@ -68,13 +73,23 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
 
   return (
     <>
-      {/* Mobile Menu Toggle */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed top-4 inset-s-4 z-50 lg:hidden p-2 rounded-lg bg-zinc-800/50 border border-zinc-700/50 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-700/70 transition-all duration-200"
-      >
-        {isOpen ? <XMarkIcon className="w-5 h-5" /> : <Bars3Icon className="w-5 h-5" />}
-      </button>
+      {/* Mobile Menu Toggle - Integrated into Sidebar flow, not floating */}
+      {!isOpen && (
+        <div className="fixed top-0 inset-x-0 h-16 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800/50 z-50 lg:hidden flex items-center px-4">
+          <button
+            onClick={() => setIsOpen(true)}
+            className="p-2 rounded-lg bg-zinc-800/50 border border-zinc-700/50 text-zinc-400 hover:text-zinc-100 transition-all duration-200"
+          >
+            <Bars3Icon className="w-5 h-5" />
+          </button>
+          <div className="ms-4 flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center">
+              <ArrowTrendingUpIcon className="w-5 h-5 text-zinc-950" />
+            </div>
+            <h1 className="text-base font-bold tracking-tight text-zinc-100 italic">WealthGuard</h1>
+          </div>
+        </div>
+      )}
 
       {/* Overlay */}
       {isOpen && (
@@ -86,11 +101,19 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
 
       {/* Sidebar - Ink & Glass Evolution */}
       <aside
-        className={`fixed inset-y-0 inset-s-0 glass-surface h-screen w-[280px] flex flex-col transition-transform duration-300 lg:sticky lg:top-0 lg:translate-x-0 z-40 border-e border-zinc-800/50 ${
+        className={`fixed inset-y-0 inset-s-0 glass-surface h-screen w-[280px] flex flex-col transition-transform duration-300 lg:sticky lg:top-0 lg:translate-x-0 z-[60] border-e border-zinc-800/50 ${
           isOpen ? "translate-x-0" : (isRtl ? "translate-x-full" : "-translate-x-full")
         }`}
       >
-        <div className="flex flex-col h-full overflow-y-auto">
+        <div className="flex flex-col h-full overflow-y-auto relative scrollbar-hide">
+          {/* Internal Close Button for Mobile Sidebar */}
+          <button 
+            onClick={() => setIsOpen(false)}
+            className="lg:hidden absolute top-4 inset-e-4 p-2 rounded-lg bg-white/5 border border-white/10 text-zinc-400 hover:text-zinc-100"
+          >
+            <XMarkIcon className="w-5 h-5" />
+          </button>
+
           {/* Logo Section - Double Whitespace (p-8) */}
         <div className="p-8 pb-4">
           <div className="flex items-center gap-4">
@@ -99,16 +122,12 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
             </div>
             <div>
               <h1 className="text-lg font-semibold tracking-[-0.03em] text-zinc-100">WealthGuard</h1>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="indicator-dot indicator-success animate-pulse" />
-                <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest leading-none">Enterprise</p>
-              </div>
             </div>
           </div>
         </div>
 
         {/* Navigation - 12-Column Alignment Feel */}
-        <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto">
+        <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto scrollbar-hide">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -150,10 +169,42 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
         </nav>
 
         {/* Footer Actions */}
-        <div className="p-8 space-y-3 border-t border-white/5">
-          <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest text-center">
-            WealthGuard Platform • v1.0.4
-          </p>
+        <div className="px-8 pb-8 space-y-4">
+          {/* Mobile-only User Actions (Stripe Style) */}
+          <div className="lg:hidden space-y-3 pb-2 pt-4">
+            <div className="flex items-center justify-between gap-2 px-1 mb-4">
+              <button
+                onClick={() => setIsDark(!isDark)}
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white/5 border border-white/10 text-zinc-400 hover:text-zinc-100 transition-all"
+              >
+                {isDark ? <MoonIcon className="w-4 h-4" /> : <SunIcon className="w-4 h-4" />}
+                <span className="text-[10px] font-bold uppercase tracking-widest">{isDark ? 'Dark' : 'Light'}</span>
+              </button>
+              <button 
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white/5 border border-white/10 text-zinc-400 hover:text-zinc-100 transition-all"
+              >
+                <Cog6ToothIcon className="w-4 h-4" />
+                <span className="text-[10px] font-bold uppercase tracking-widest">Settings</span>
+              </button>
+            </div>
+
+            <button className="w-full py-3.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-bold uppercase tracking-widest hover:bg-zinc-200 transition-all shadow-premium flex items-center justify-center gap-2">
+              <UserCircleIcon className="w-4 h-4" />
+              {language === "ar" ? "تسجيل جديد" : "Sign Up"}
+            </button>
+            <button className="w-full py-3.5 rounded-xl border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-widest hover:bg-white/5 transition-all">
+              {language === "ar" ? "تسجيل دخول" : "Log In"}
+            </button>
+
+            {/* Language Switch ONLY on Mobile Sidebar */}
+            <button 
+              onClick={() => setLanguage(language === "ar" ? "en" : "ar")}
+              className="mt-4 w-full py-3.5 rounded-xl border border-white/5 hover:border-white/10 text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-zinc-100 transition-all flex items-center justify-center gap-2"
+            >
+              <GlobeAltIcon className="w-4 h-4" />
+              {language === "ar" ? "Switch to English" : "اللغة العربية"}
+            </button>
+          </div>
         </div>
         </div>
       </aside>

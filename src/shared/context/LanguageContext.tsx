@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
 import type { Language } from "@/shared/lib/i18n";
 
 interface LanguageContextType {
@@ -9,12 +9,29 @@ interface LanguageContextType {
   toggleLanguage: () => void;
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(
-  undefined
-);
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
+  const [language, setLanguage] = useState<Language>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("wealthguard-lang");
+        return (saved as Language) || "en";
+      } catch (e) {
+        console.error("Local storage access failed:", e);
+        return "en";
+      }
+    }
+    return "en";
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("wealthguard-lang", language);
+    } catch (e) {
+      console.warn("Could not save language preference:", e);
+    }
+  }, [language]);
 
   const toggleLanguage = () => {
     setLanguage((prev) => (prev === "ar" ? "en" : "ar"));

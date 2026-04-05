@@ -6,7 +6,8 @@ import {
   MoonIcon, 
   Cog6ToothIcon, 
   UserCircleIcon,
-  ChevronRightIcon
+  ChevronRightIcon,
+  ArrowTrendingUpIcon
 } from "@heroicons/react/24/outline";
 import { useLanguage } from "@/shared/context/LanguageContext";
 import { useState } from "react";
@@ -21,7 +22,7 @@ export function Header({ activeTab }: HeaderProps) {
   
   const getTabTitle = () => {
     switch (activeTab) {
-      case "overview": return language === "ar" ? "نظرة عامة" : "Market Overview";
+      case "overview": return language === "ar" ? "مركز القيادة" : "Pulse Control";
       case "rates": return language === "ar" ? "أسعار البنوك" : "Bank Rates";
       case "wealth": return language === "ar" ? "توقعات الثروة" : "Wealth Strategy";
       case "metals": return language === "ar" ? "المعادن الثمينة" : "Bullion Data";
@@ -32,14 +33,17 @@ export function Header({ activeTab }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 h-16 w-full border-b border-zinc-800/50 bg-zinc-950/50 backdrop-blur-md">
+    <header className="sticky top-0 z-50 h-16 w-full border-b border-zinc-800/50 bg-zinc-950/50 backdrop-blur-md hidden lg:block">
       <div className="h-full px-8 flex items-center justify-between">
         
         {/* Leading Edge: Breadcrumbs / Identity */}
         <div className="flex items-center gap-3">
-          <span className="text-sm font-medium text-zinc-500 hover:text-zinc-400 cursor-default transition-colors">
+          <button 
+            onClick={() => window.dispatchEvent(new CustomEvent('changeTab', { detail: 'overview' }))}
+            className="text-sm font-medium text-zinc-500 hover:text-zinc-100 cursor-pointer transition-colors"
+          >
             WealthGuard
-          </span>
+          </button>
           <ChevronRightIcon className="w-3 h-3 text-zinc-700 rtl:rotate-180" />
           <span className="text-sm font-semibold text-zinc-100 tracking-tight">
             {getTabTitle()}
