@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/shared/context/LanguageContext";
 import { Sidebar } from "@/shared/components/Sidebar";
 import { Header } from "@/shared/components/Header";
+import { SystemFooter } from "@/shared/components/SystemFooter";
 import { MarketDataDisplay } from "@/features/dashboard/components/MarketDataDisplay";
 import { CurrencyRatesBoard } from "@/features/exchange/components/CurrencyRatesBoard";
 import { WealthCalculator } from "@/features/calculators/components/WealthCalculator";
@@ -96,6 +97,10 @@ export default function Home() {
                 {activeTab === "savings" && <CompoundInterestBeta />}
               </motion.div>
             </AnimatePresence>
+            
+            <div className="col-span-12">
+              <SystemFooter />
+            </div>
           </div>
         </main>
       </div>
