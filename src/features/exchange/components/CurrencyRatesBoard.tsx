@@ -76,7 +76,7 @@ export function CurrencyRatesBoard() {
     timestamp: new Date().toISOString()
   };
 
-  const locale = language === "ar" ? "ar-EG" : "en-US";
+  const locale = "en-US"; // Always use en-US for number formatting
 
   const formatRate = (value: number | null) =>
     value == null ? "-" : value.toLocaleString(locale, { maximumFractionDigits: 4 });

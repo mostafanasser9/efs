@@ -12,6 +12,7 @@ interface MetricCardProps {
   accentColor?: "emerald" | "amber" | "rose" | "zinc";
   isHighlight?: boolean;
   className?: string;
+  dir?: "ltr" | "rtl";
 }
 
 export function MetricCard({
@@ -22,6 +23,7 @@ export function MetricCard({
   accentColor = "zinc",
   isHighlight = false,
   className,
+  dir = "ltr",
 }: MetricCardProps) {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -55,16 +57,17 @@ export function MetricCard({
         isHighlight && "shadow-lg",
         className
       )}
+      dir={dir}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div>
+      <div className="text-center">
         <p className={cn("text-[10px] font-bold uppercase tracking-widest mb-2", labelColorMap[accentColor])}>
           {label}
         </p>
       </div>
 
-      <div className="flex flex-col gap-1 relative">
+      <div className="flex flex-col gap-1 relative items-center">
         <div className="relative">
           <h4
             className={cn(
@@ -80,14 +83,19 @@ export function MetricCard({
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                className="absolute top-full left-0 mt-2 bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2 whitespace-nowrap z-10"
+                className={cn(
+                  "absolute top-full mt-2 bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2 z-10",
+                  dir === "rtl" ? "right-0" : "left-0"
+                )}
               >
-                <p className="text-xs font-mono text-zinc-100 tabular-nums">{fullValue}</p>
+                <p className="text-xs font-mono text-zinc-100 tabular-nums whitespace-nowrap">{fullValue}</p>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-        <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">{unit}</span>
+        <span className={cn("text-xs font-bold text-zinc-500 uppercase tracking-widest", dir === "rtl" ? "ps-1" : "ms-1")}>
+          {unit}
+        </span>
       </div>
     </motion.div>
   );

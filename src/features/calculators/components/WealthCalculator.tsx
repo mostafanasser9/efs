@@ -14,7 +14,7 @@ import {
 import { Slider } from "@/shared/components/ui/slider";
 import { Label } from "@/shared/components/ui/label";
 import { Badge } from "@/shared/components/ui/badge";
-import { cn, getCurrencyFontSize, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
+import { cn, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
 import { MetricCard } from "@/shared/components/MetricCard";
 import { 
   AreaChart, 
@@ -33,7 +33,8 @@ const EXCHANGE_RATES = {
 
 export function WealthCalculator() {
   const { language } = useLanguage();
-  const locale = language === "ar" ? "ar-EG" : "en-US";
+  const locale = "en-US"; // Always use en-US for number formatting
+  const dir = language === "ar" ? "rtl" : "ltr";
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => setIsMounted(true), []);
@@ -105,6 +106,7 @@ export function WealthCalculator() {
                 value={[inputs.cash_egp]} 
                 max={5000000} 
                 step={10000}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInputs(prev => ({...prev, cash_egp: v}));
@@ -121,6 +123,7 @@ export function WealthCalculator() {
                 value={[inputs.gold_grams]} 
                 max={500} 
                 step={1}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInputs(prev => ({...prev, gold_grams: v}));
@@ -148,6 +151,7 @@ export function WealthCalculator() {
                 value={[assumptions.inflationRate]} 
                 max={100} 
                 step={1}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setAssumptions(prev => ({...prev, inflationRate: v}));
@@ -183,9 +187,10 @@ export function WealthCalculator() {
               <MetricCard
                 label={language === "ar" ? "إجمالي الثروة" : "Total Assets"}
                 value={totalDisplay.abbreviated}
-                unit="EGP"
+                unit=""
                 fullValue={totalDisplay.shouldShowTooltip ? totalDisplay.full : undefined}
                 accentColor="zinc"
+                dir={dir}
               />
             );
           })()}
@@ -196,9 +201,10 @@ export function WealthCalculator() {
               <MetricCard
                 label={language === "ar" ? "خسارة القوة الشرائية" : "Projected 1Y Loss"}
                 value={'-' + lossDisplay.abbreviated}
-                unit="EGP"
+                unit=""
                 fullValue={lossDisplay.shouldShowTooltip ? '-' + lossDisplay.full : undefined}
                 accentColor="rose"
+                dir={dir}
               />
             );
           })()}
@@ -208,6 +214,7 @@ export function WealthCalculator() {
             value="68%"
             unit=""
             accentColor="emerald"
+            dir={dir}
           />
         </div>
 
@@ -223,8 +230,8 @@ export function WealthCalculator() {
             </div>
           </div>
 
-          <div className="h-[300px] w-full mt-4">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="w-full h-80">
+            <ResponsiveContainer width="100%" height={320}>
               <AreaChart data={calculations.chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                    <linearGradient id="colorReal" x1="0" y1="0" x2="0" y2="1">

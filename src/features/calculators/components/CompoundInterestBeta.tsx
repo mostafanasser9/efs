@@ -15,13 +15,15 @@ import {
   ArrowUpRight,
   Target
 } from "lucide-react";
-import { cn, getCurrencyFontSize, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
+import { cn, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
 import { MetricCard } from "@/shared/components/MetricCard";
 
 import { MARKET_METRICS } from "@/shared/utils/constants";
 
 export function CompoundInterestBeta() {
   const { language } = useLanguage();
+  const locale = "en-US"; // Always use en-US for number formatting
+  const dir = language === "ar" ? "rtl" : "ltr";
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => setIsMounted(true), []);
@@ -75,8 +77,6 @@ export function CompoundInterestBeta() {
 
   if (!isMounted) return null;
 
-  const locale = language === "ar" ? "ar-EG" : "en-US";
-
   return (
     <div className="flex flex-col lg:grid lg:grid-cols-[400px_1fr] gap-8 min-h-[600px] w-full">
       
@@ -106,6 +106,7 @@ export function CompoundInterestBeta() {
                 value={[input.principal]} 
                 max={5000000} 
                 step={50000}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInput(prev => ({...prev, principal: v}));
@@ -126,6 +127,7 @@ export function CompoundInterestBeta() {
                 value={[input.annualRate]} 
                 max={40} 
                 step={0.5}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInput(prev => ({...prev, annualRate: v}));
@@ -144,6 +146,7 @@ export function CompoundInterestBeta() {
                 value={[input.years]} 
                 max={40} 
                 step={1}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInput(prev => ({...prev, years: v}));
@@ -162,6 +165,7 @@ export function CompoundInterestBeta() {
                 value={[input.monthlyContribution]} 
                 max={100000} 
                 step={1000}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInput(prev => ({...prev, monthlyContribution: v}));
@@ -193,9 +197,10 @@ export function CompoundInterestBeta() {
               <MetricCard
                 label={language === "ar" ? "القيمة المستقبلية" : "Projected Maturity"}
                 value={maturityDisplay.abbreviated}
-                unit="EGP"
+                unit=""
                 fullValue={maturityDisplay.shouldShowTooltip ? maturityDisplay.full : undefined}
                 accentColor="emerald"
+                dir={dir}
               />
             );
           })()}
@@ -206,9 +211,10 @@ export function CompoundInterestBeta() {
               <MetricCard
                 label={language === "ar" ? "إجمالي الفوائد" : "Net Interest"}
                 value={interestDisplay.abbreviated}
-                unit="EGP"
+                unit=""
                 fullValue={interestDisplay.shouldShowTooltip ? interestDisplay.full : undefined}
                 accentColor="zinc"
+                dir={dir}
               />
             );
           })()}
@@ -218,6 +224,7 @@ export function CompoundInterestBeta() {
             value={(projection.finalValue / projection.totalContribution).toFixed(2)}
             unit="x"
             accentColor="zinc"
+            dir={dir}
           />
 
         </div>

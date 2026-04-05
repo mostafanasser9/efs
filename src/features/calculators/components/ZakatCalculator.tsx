@@ -11,13 +11,15 @@ import { Slider } from "@/shared/components/ui/slider";
 import { Label } from "@/shared/components/ui/label";
 import { Badge } from "@/shared/components/ui/badge";
 import { Wallet, ShieldCheck, Scale, History, Info } from "lucide-react";
-import { cn, getCurrencyFontSize, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
+import { cn, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
 import { MetricCard } from "@/shared/components/MetricCard";
 
 import { EXCHANGE_RATES } from "@/shared/utils/constants";
 
 export function ZakatCalculator() {
   const { language } = useLanguage();
+  const locale = "en-US"; // Always use en-US for number formatting
+  const dir = language === "ar" ? "rtl" : "ltr";
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => setIsMounted(true), []);
@@ -50,8 +52,6 @@ export function ZakatCalculator() {
 
   if (!isMounted) return null;
 
-  const locale = language === "ar" ? "ar-EG" : "en-US";
-
   return (
     <div className="flex flex-col lg:grid lg:grid-cols-[400px_1fr] gap-8 min-h-[600px] w-full">
       
@@ -79,6 +79,7 @@ export function ZakatCalculator() {
                 value={[inputs.cash]} 
                 max={5000000} 
                 step={10000}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInputs(prev => ({...prev, cash: v}));
@@ -95,6 +96,7 @@ export function ZakatCalculator() {
                 value={[inputs.gold24k]} 
                 max={500} 
                 step={1}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInputs(prev => ({...prev, gold24k: v}));
@@ -111,6 +113,7 @@ export function ZakatCalculator() {
                 value={[inputs.silver]} 
                 max={5000} 
                 step={10}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInputs(prev => ({...prev, silver: v}));
@@ -145,9 +148,10 @@ export function ZakatCalculator() {
               <MetricCard
                 label={language === "ar" ? "إجمالي الأصول" : "Total Evaluation"}
                 value={wealthDisplay.abbreviated}
-                unit="EGP"
+                unit=""
                 fullValue={wealthDisplay.shouldShowTooltip ? wealthDisplay.full : undefined}
                 accentColor="emerald"
+                dir={dir}
               />
             );
           })()}
@@ -158,9 +162,10 @@ export function ZakatCalculator() {
               <MetricCard
                 label={language === "ar" ? "قيمة النصاب" : "Nisab Value"}
                 value={nisabDisplay.abbreviated}
-                unit="EGP"
+                unit=""
                 fullValue={nisabDisplay.shouldShowTooltip ? nisabDisplay.full : undefined}
                 accentColor="zinc"
+                dir={dir}
               />
             );
           })()}
@@ -171,9 +176,10 @@ export function ZakatCalculator() {
               <MetricCard
                 label={language === "ar" ? "الزكاة المستحقة" : "Zakat Due"}
                 value={zakatDisplay.abbreviated}
-                unit="EGP"
+                unit=""
                 fullValue={zakatDisplay.shouldShowTooltip ? zakatDisplay.full : undefined}
                 accentColor={results.isEligible ? "emerald" : "zinc"}
+                dir={dir}
               />
             );
           })()}

@@ -2,20 +2,19 @@
 
 import {
   ArrowTrendingUpIcon,
-  SunIcon,
-  MoonIcon,
-  Cog6ToothIcon,
-  UserCircleIcon,
-  GlobeAltIcon,
   CurrencyDollarIcon,
   ChartPieIcon,
   BookOpenIcon,
   GiftIcon,
   Bars3Icon,
   XMarkIcon,
+  GlobeAltIcon,
+  Cog6ToothIcon,
 } from "@heroicons/react/24/solid";
 import { useLanguage } from "@/shared/context/LanguageContext";
-import { useState } from "react";
+import Link from "next/link";
+import { useState, useEffect } from "react";
+import { getCurrentUser } from "@/shared/lib/authService";
 
 interface SidebarProps {
   activeTab: string;
@@ -29,8 +28,20 @@ type Tab = "overview" | "rates" | "wealth" | "metals" | "zakat" | "savings";
 export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: SidebarProps) {
   const { language, setLanguage } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [isDark, setIsDark] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const isRtl = language === "ar";
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const user = await getCurrentUser();
+        setIsAuthenticated(!!user);
+      } catch (error) {
+        setIsAuthenticated(false);
+      }
+    };
+    checkAuth();
+  }, []);
 
   const navItems = [
     {
@@ -170,41 +181,40 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
 
         {/* Footer Actions */}
         <div className="px-8 pb-8 space-y-4">
-          {/* Mobile-only User Actions (Stripe Style) */}
-          <div className="lg:hidden space-y-3 pb-2 pt-4">
-            <div className="flex items-center justify-between gap-2 px-1 mb-4">
-              <button
-                onClick={() => setIsDark(!isDark)}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white/5 border border-white/10 text-zinc-400 hover:text-zinc-100 transition-all"
-              >
-                {isDark ? <MoonIcon className="w-4 h-4" /> : <SunIcon className="w-4 h-4" />}
-                <span className="text-[10px] font-bold uppercase tracking-widest">{isDark ? 'Dark' : 'Light'}</span>
-              </button>
-              <button 
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white/5 border border-white/10 text-zinc-400 hover:text-zinc-100 transition-all"
+          {/* Mobile-only User Actions (show only if authenticated) */}
+          {isAuthenticated && (
+            <div className="lg:hidden space-y-3 pb-2 pt-4 border-t border-white/5">
+              <Link
+                href="/profile"
+                onClick={() => setIsOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-zinc-800/50 border border-zinc-700/50 text-zinc-300 text-xs font-bold uppercase tracking-widest hover:bg-zinc-800 transition-all"
               >
                 <Cog6ToothIcon className="w-4 h-4" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">Settings</span>
+                {language === "ar" ? "الإعدادات" : "Settings"}
+              </Link>
+            </div>
+          )}
+
+          {/* Mobile-only User Actions (show only if NOT authenticated) */}
+          {!isAuthenticated && (
+            <div className="lg:hidden space-y-3 pb-2 pt-4">
+              <button className="w-full py-3.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-bold uppercase tracking-widest hover:bg-zinc-200 transition-all shadow-premium">
+                {language === "ar" ? "تسجيل جديد" : "Sign Up"}
+              </button>
+              <button className="w-full py-3.5 rounded-xl border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-widest hover:bg-white/5 transition-all">
+                {language === "ar" ? "تسجيل دخول" : "Log In"}
               </button>
             </div>
+          )}
 
-            <button className="w-full py-3.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-bold uppercase tracking-widest hover:bg-zinc-200 transition-all shadow-premium flex items-center justify-center gap-2">
-              <UserCircleIcon className="w-4 h-4" />
-              {language === "ar" ? "تسجيل جديد" : "Sign Up"}
-            </button>
-            <button className="w-full py-3.5 rounded-xl border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-widest hover:bg-white/5 transition-all">
-              {language === "ar" ? "تسجيل دخول" : "Log In"}
-            </button>
-
-            {/* Language Switch ONLY on Mobile Sidebar */}
-            <button 
-              onClick={() => setLanguage(language === "ar" ? "en" : "ar")}
-              className="mt-4 w-full py-3.5 rounded-xl border border-white/5 hover:border-white/10 text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-zinc-100 transition-all flex items-center justify-center gap-2"
-            >
-              <GlobeAltIcon className="w-4 h-4" />
-              {language === "ar" ? "Switch to English" : "اللغة العربية"}
-            </button>
-          </div>
+          {/* Language Switch */}
+          <button 
+            onClick={() => setLanguage(language === "ar" ? "en" : "ar")}
+            className="mt-4 w-full lg:hidden py-3.5 rounded-xl border border-white/5 hover:border-white/10 text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-zinc-100 transition-all flex items-center justify-center gap-2"
+          >
+            <GlobeAltIcon className="w-4 h-4" />
+            {language === "ar" ? "Switch to English" : "اللغة العربية"}
+          </button>
         </div>
         </div>
       </aside>

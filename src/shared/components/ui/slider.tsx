@@ -1,32 +1,30 @@
 "use client"
 
 import * as React from "react"
-import dynamic from "next/dynamic"
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 
 import { cn } from "@/shared/utils/utils"
 
-const SliderComponent = ({
+export const Slider = ({
   className,
-  defaultValue,
   value,
   min = 0,
   max = 100,
+  dir = "ltr",
   ...props
 }: any) => {
   const actualValue = React.useMemo(() => {
     if (value !== undefined) return Array.isArray(value) ? value : [value];
-    if (defaultValue !== undefined) return Array.isArray(defaultValue) ? defaultValue : [defaultValue];
     return [0];
-  }, [value, defaultValue]);
+  }, [value]);
 
   return (
     <SliderPrimitive.Root
       className={cn("relative flex w-full touch-none select-none items-center", className)}
-      defaultValue={defaultValue}
       value={actualValue}
       min={min}
       max={max}
+      dir={dir}
       {...props}
     >
       <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none">
@@ -43,9 +41,3 @@ const SliderComponent = ({
     </SliderPrimitive.Root>
   )
 }
-
-const Slider = dynamic(() => Promise.resolve(SliderComponent), {
-  ssr: false
-})
-
-export { Slider }

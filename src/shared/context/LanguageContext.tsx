@@ -2,43 +2,95 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import type { Language } from "@/shared/utils/i18n";
+import { getCurrentUser, updateLanguagePreference } from "@/shared/lib/authService";
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
+  isLoading: boolean;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>(() => {
+  const [language, setLanguageState] = useState<Language>("en");
+  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+
+  // Initialize and sync language on mount
+  useEffect(() => {
+    const initializeLanguage = async () => {
+      try {
+        setIsLoading(true);
+
+        // Check if user is authenticated
+        const currentUser = await getCurrentUser();
+        setUser(currentUser);
+
+        if (currentUser) {
+          // Try to fetch from Supabase
+          try {
+            const { getProfile } = await import("@/shared/lib/authService");
+            const profile = await getProfile(currentUser.id);
+            if (profile?.preferred_language) {
+              setLanguageState(profile.preferred_language as Language);
+              return;
+            }
+          } catch (error) {
+            console.debug("Failed to fetch language from Supabase:", error);
+            // Fall back to localStorage - this is normal
+          }
+        }
+
+        // Fall back to localStorage for unauthenticated users or if Supabase fetch fails
+        if (typeof window !== "undefined") {
+          const saved = localStorage.getItem("wealthguard-lang");
+          setLanguageState((saved as Language) || "en");
+        }
+      } catch (error) {
+        console.debug("Error initializing language (using default):", error);
+        setLanguageState("en");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    initializeLanguage();
+  }, []);
+
+  // Save language preference (localStorage for unauthenticated, Supabase for authenticated)
+  const setLanguage = async (lang: Language) => {
+    setLanguageState(lang);
+
+    // Always save to localStorage as fallback
     if (typeof window !== "undefined") {
       try {
-        const saved = localStorage.getItem("wealthguard-lang");
-        return (saved as Language) || "en";
+        localStorage.setItem("wealthguard-lang", lang);
       } catch (e) {
-        console.error("Local storage access failed:", e);
-        return "en";
+        console.warn("Could not save language to localStorage:", e);
       }
     }
-    return "en";
-  });
 
-  useEffect(() => {
-    try {
-      localStorage.setItem("wealthguard-lang", language);
-    } catch (e) {
-      console.warn("Could not save language preference:", e);
+    // If user is authenticated, sync with Supabase
+    if (user) {
+      try {
+        await updateLanguagePreference(lang);
+      } catch (error) {
+        console.error("Failed to save language preference to Supabase:", error);
+        // Language is already saved to localStorage, so we can continue
+      }
     }
-  }, [language]);
+  };
 
   const toggleLanguage = () => {
-    setLanguage((prev) => (prev === "ar" ? "en" : "ar"));
+    setLanguage(language === "ar" ? "en" : "ar");
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, toggleLanguage }}>
+    <LanguageContext.Provider
+      value={{ language, setLanguage, toggleLanguage, isLoading }}
+    >
       {children}
     </LanguageContext.Provider>
   );

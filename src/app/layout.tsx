@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/shared/context/LanguageContext";
+import { ThemeProvider } from "@/shared/context/ThemeContext";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
@@ -35,12 +36,30 @@ export const metadata: Metadata = {
     "أسعار الذهب",
     "مصر",
   ],
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "WealthGuard",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://wealthguard.vercel.app"
+  ),
   openGraph: {
     title: "WealthGuard - Asset Protection Platform",
     description:
       "Protect your wealth from inflation and economic collapse with real-time market data and financial calculators.",
     type: "website",
     locale: "en_US",
+    url: process.env.NEXT_PUBLIC_APP_URL || "https://wealthguard.vercel.app",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WealthGuard - Asset Protection Platform",
+    description: "Protect your wealth from inflation and economic collapse.",
   },
 };
 
@@ -52,16 +71,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-screen antialiased overflow-hidden`}
+      className={`${geistSans.variable} ${geistMono.variable} h-screen antialiased overflow-hidden dark`}
     >
       <body className="h-screen w-full bg-zinc-950 text-zinc-100 font-body overflow-hidden">
-        <LanguageProvider>
-          <TooltipProvider>
-            <div className="flex flex-col lg:grid lg:grid-cols-[280px_1fr] h-screen w-full transition-all duration-300 ease-in-out">
+        <ThemeProvider>
+          <LanguageProvider>
+            <TooltipProvider>
               {children}
-            </div>
-          </TooltipProvider>
-        </LanguageProvider>
+            </TooltipProvider>
+          </LanguageProvider>
+        </ThemeProvider>
         <SpeedInsights />
         <Analytics />
       </body>

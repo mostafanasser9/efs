@@ -16,7 +16,7 @@ import { Badge } from "@/shared/components/ui/badge";
 
 export function MarketDataDisplay() {
   const { language } = useLanguage();
-  const locale = language === "ar" ? "ar-EG" : "en-US";
+  const locale = "en-US"; // Always use en-US for number formatting
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {

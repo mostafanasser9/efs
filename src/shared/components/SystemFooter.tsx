@@ -6,7 +6,7 @@ export function SystemFooter() {
   const { language } = useLanguage();
   const isRtl = language === "ar";
 
-  const currentTime = new Date().toLocaleTimeString(isRtl ? 'ar-EG' : 'en-US', {
+  const currentTime = new Date().toLocaleTimeString('en-US', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: true

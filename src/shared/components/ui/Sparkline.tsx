@@ -18,7 +18,7 @@ export function Sparkline({
 
   return (
     <div style={{ width: '100%', height }}>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height={height}>
         <LineChart data={chartData}>
           <YAxis hide domain={['dataMin - 10', 'dataMax + 10']} />
           <Line

@@ -14,7 +14,7 @@ import {
   Info,
   CircleDollarSign
 } from "lucide-react";
-import { cn, getCurrencyFontSize, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
+import { cn, formatWealth, getWealthDisplay } from "@/shared/utils/utils";
 import { MetricCard } from "@/shared/components/MetricCard";
 
 import { EXCHANGE_RATES } from "@/shared/utils/constants";
@@ -28,6 +28,7 @@ const KARAT_TO_24K = {
 
 export function GoldSilverCalculator() {
   const { language } = useLanguage();
+  const dir = language === "ar" ? "rtl" : "ltr";
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => setIsMounted(true), []);
@@ -62,7 +63,7 @@ export function GoldSilverCalculator() {
 
   if (!isMounted) return null;
 
-  const locale = language === "ar" ? "ar-EG" : "en-US";
+  const locale = "en-US"; // Always use en-US for number formatting
 
   return (
     <div className="flex flex-col lg:grid lg:grid-cols-[400px_1fr] gap-8 min-h-[600px] w-full">
@@ -94,6 +95,7 @@ export function GoldSilverCalculator() {
                   value={[inputs[karat]]} 
                   max={500} 
                   step={1}
+                  dir={dir}
                   onValueChange={(val: any) => {
                     const v = Array.isArray(val) ? val[0] : val;
                     setInputs(prev => ({...prev, [karat]: v}));
@@ -111,6 +113,7 @@ export function GoldSilverCalculator() {
                 value={[inputs.silver]} 
                 max={5000} 
                 step={10}
+                dir={dir}
                 onValueChange={(val: any) => {
                   const v = Array.isArray(val) ? val[0] : val;
                   setInputs(prev => ({...prev, silver: v}));
@@ -142,9 +145,10 @@ export function GoldSilverCalculator() {
               <MetricCard
                 label={language === "ar" ? "إجمالي قيمة المحفظة" : "Portfolio Valuation"}
                 value={valuationDisplay.abbreviated}
-                unit="EGP"
+                unit=""
                 fullValue={valuationDisplay.shouldShowTooltip ? valuationDisplay.full : undefined}
                 accentColor="emerald"
+                dir={dir}
               />
             );
           })()}
@@ -154,6 +158,7 @@ export function GoldSilverCalculator() {
             value={EXCHANGE_RATES.GOLD_PRICE_EGP_PER_GRAM_24K.toLocaleString(locale)}
             unit="EGP/GRAM"
             accentColor="amber"
+            dir={dir}
           />
 
           <MetricCard
@@ -161,6 +166,7 @@ export function GoldSilverCalculator() {
             value={language === "ar" ? "ممتاز" : "Prime"}
             unit=""
             accentColor="zinc"
+            dir={dir}
           />
         </div>
 
