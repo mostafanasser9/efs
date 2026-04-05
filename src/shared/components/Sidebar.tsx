@@ -198,12 +198,20 @@ export function Sidebar({ activeTab, onTabChange, onRefresh, isRefreshing }: Sid
           {/* Mobile-only User Actions (show only if NOT authenticated) */}
           {!isAuthenticated && (
             <div className="lg:hidden space-y-3 pb-2 pt-4">
-              <button className="w-full py-3.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-bold uppercase tracking-widest hover:bg-zinc-200 transition-all shadow-premium">
+              <Link
+                href="/auth/signup"
+                onClick={() => setIsOpen(false)}
+                className="w-full inline-flex items-center justify-center py-3.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-bold uppercase tracking-widest hover:bg-zinc-200 transition-all shadow-premium"
+              >
                 {language === "ar" ? "تسجيل جديد" : "Sign Up"}
-              </button>
-              <button className="w-full py-3.5 rounded-xl border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-widest hover:bg-white/5 transition-all">
+              </Link>
+              <Link
+                href="/auth/login"
+                onClick={() => setIsOpen(false)}
+                className="w-full inline-flex items-center justify-center py-3.5 rounded-xl border border-white/10 text-zinc-300 text-xs font-bold uppercase tracking-widest hover:bg-white/5 transition-all"
+              >
                 {language === "ar" ? "تسجيل دخول" : "Log In"}
-              </button>
+              </Link>
             </div>
           )}
 
